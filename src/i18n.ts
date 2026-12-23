@@ -1,10 +1,8 @@
 /** UI language. Both translations sit side by side where the text is used. */
 export type Lang = "tr" | "en";
 
-// Follow the computer's language until one is chosen.
-export let lang: Lang =
-  (localStorage.getItem("lang") as Lang | null) ??
-  (navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en");
+// English until another language is chosen in Settings.
+export let lang: Lang = (localStorage.getItem("lang") as Lang | null) ?? "en";
 
 export function setLang(next: Lang) {
   lang = next;

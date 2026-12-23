@@ -18,7 +18,7 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 - Connection history, and blocking or unblocking devices per session
 - Low-latency video over WebRTC, encoded with hardware H.264 at 30 or 60 fps
 - Optional HTTPS, and dark or light theme
-- Turkish and English interface
+- English and Turkish interface
 - Keeps sharing from the system tray when minimized or closed
 
 ## How it works

@@ -45,7 +45,7 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 - Text a user sees exists in Turkish and English, side by side: `t("Türkçe", "English")`
   in TypeScript and on the phone page, `tr("Türkçe", "English")` in Rust. Never add one
   without the other.
-- The window uses the language chosen in Settings. The phone page uses the phone's.
+- The window is in English until another language is chosen in Settings. The phone page uses the phone's.
 
 **Interface**
 
