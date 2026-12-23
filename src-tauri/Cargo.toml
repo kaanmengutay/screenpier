@@ -29,7 +29,7 @@ axum = { version = "0.8.9", features = ["ws"] }
 tokio = { version = "1.55.0", features = ["net", "sync", "time"] }
 qrcode = { version = "0.15.0", default-features = false, features = ["svg"] }
 getrandom = "0.4.4"
-webrtc = "0.17"
+webrtc = "0.21"
 yuv = "0.8.23"
 bytes = "1.12.2"
 axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
