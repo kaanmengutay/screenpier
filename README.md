@@ -6,7 +6,7 @@ Show a monitor or an application window from your computer on a phone or tablet.
 
 > **Early development.** Screen sharing currently works on Windows only.
 
-The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or phones cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher.
+The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or phones cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher; [Checking a download](#checking-a-download) shows how to make sure you have the right file.
 
 ## Features
 
@@ -20,6 +20,7 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 - Optional HTTPS, and dark or light theme
 - English and Turkish interface
 - Keeps sharing from the system tray when minimized or closed
+- Tells you about new versions, and installs them only when you say so
 
 ## How it works
 
@@ -64,6 +65,47 @@ The video is always encrypted by WebRTC. How the connection is set up depends on
 
 Either way, the computer asks you before a new device can watch. With secure mode off, that check does not stop someone who can sniff your network.
 
+## Transparency
+
+ScreenPier has no account, no ads, no analytics and no server of its own. Your picture goes straight from the computer to the devices you approve, over your local network.
+
+**What it connects to**
+
+| Connection | When | What the other side learns |
+|---|---|---|
+| Phones and tablets on your network | While the app runs, it listens on ports 8765 and 8766 (or other free ports if they are taken) | Before approval: only a page that shows the pairing code. After approval: the picture of what you shared |
+| GitHub, to look for a new version | At the start and once a day. Can be turned off in Settings; then only when you press **Check now** | Your IP address and that the updater asked. No ID, settings or usage data are sent |
+| GitHub, to download a new version | Only after you press **Update** | The same |
+| Your web browser | Only when you click a link in the app | Whatever the page you open sees |
+
+The window is drawn by Microsoft Edge WebView2, a Windows component. If it is missing, the installer downloads it from Microsoft. WebView2 follows Microsoft's own privacy terms, and ScreenPier does not control what it sends.
+
+**What it can and cannot do**
+
+- It captures only the monitor or window you pick, and encodes video only while an approved device is watching. The window also shows you small previews of what can be shared; they stay on the computer.
+- It does not record, save pictures to disk, capture sound, or let the phone control the computer.
+- It runs without administrator rights. Only removing its firewall rule asks for them.
+- It does not start with Windows.
+- Connection history is kept in memory and is gone when the session ends.
+
+What it stores on your computer, and how to remove it, is listed under [Uninstalling](#uninstalling). Known weaknesses are under [Security](#security) and [Known limits](docs/architecture.md#known-limits).
+
+## Updates
+
+When there is a new version, a **New version** button appears at the top of the window. It shows what changed. Nothing is downloaded or installed until you press **Update**; the app then restarts, sharing stops and your settings stay.
+
+Each update is signed with a key that only the maintainer has. The app refuses a file whose signature does not match, or that was signed for a different version.
+
+### Checking a download
+
+Download ScreenPier only from this repository's [Releases](https://github.com/kaanmengutay/screenpier/releases) page. Each release has a `SHA256SUMS.txt`. In PowerShell, this must print the same value:
+
+```powershell
+Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
+```
+
+This shows that the file is the one on the release page. If you would rather not trust a ready-made file, [build it from source](#building-from-source).
+
 ## Uninstalling
 
 Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choose **Uninstall**. If ScreenPier is running, the uninstaller asks to close it, and it lists every file it deletes. This is all that ScreenPier puts on a computer:
@@ -76,6 +118,7 @@ Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choos
 | Language, theme and other choices, browser cache | `%LOCALAPPDATA%\io.github.kaanmengutay.screenpier` | same |
 | Registry entries | `HKCU\Software\kaanmengutay\ScreenPier` | same |
 | Entry in the list of installed apps | registry | always |
+| Downloaded updates | `%TEMP%\ScreenPier-…-updater-…` | always |
 | Firewall rule, if you allowed one | Windows Firewall | if you answer **Yes**; needs administrator permission |
 
 These stay, because they are not part of ScreenPier:
@@ -94,7 +137,7 @@ You need [Node.js](https://nodejs.org), [Rust](https://rustup.rs) and, on Window
 ```sh
 npm install
 npm run tauri dev    # run in development
-npm run tauri build  # build the installer
+npm run tauri build  # build the installer (without update signature)
 npm run check        # types, formatting, lints and tests
 ```
 

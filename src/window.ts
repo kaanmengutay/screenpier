@@ -10,7 +10,7 @@ import { fail } from "./components/toast";
 import { $ } from "./dom";
 import { deviceCount, t } from "./i18n";
 import { refreshSessions } from "./sessions";
-import { state, watching } from "./state";
+import { state, watchingCount } from "./state";
 
 const hide = () => invoke("hide_window").catch(fail);
 
@@ -52,9 +52,7 @@ export function setupWindow() {
 
 /** Asks before closing if a device is connected. */
 async function mayQuit() {
-  const count = state.sessions
-    .filter((session) => session.live)
-    .reduce((sum, session) => sum + watching(session).length, 0);
+  const count = watchingCount();
   if (!count) return true;
   // Do not ask twice if the question is already open.
   if (confirmOpen()) return false;

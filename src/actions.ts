@@ -21,6 +21,7 @@ import {
 } from "./settings";
 import { loadSources, refreshList } from "./sources";
 import { currentTab, findTab, HOME, sessionOf, SETTINGS, state, watching } from "./state";
+import { checkNow, installUpdate, showUpdate, toggleAutoUpdate } from "./updates";
 import type { Kind, Panel, PhoneBar, Theme } from "./types";
 
 // Each address also has to be allowed in src-tauri/capabilities/default.json.
@@ -107,6 +108,13 @@ const actions: Record<string, (data: DOMStringMap) => unknown> = {
   bar: ({ barValue }) => setPhoneBar(barValue as PhoneBar),
   secure: () => toggleSecure(),
   tray: () => toggleTray(),
+
+  // Updates
+  showupdate: () => showUpdate(),
+  checkupdate: () => checkNow(),
+  autoupdate: () => toggleAutoUpdate(),
+  installupdate: () => installUpdate(),
+  release: ({ version }) => openUrl(`${REPO_URL}/releases/tag/v${version}`),
 
   // Tips
   tour: () => {

@@ -127,3 +127,7 @@
 @container (max-width: 760px) {
   .settings .set.pick-one { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
+
+/* What is new in a version; the text comes from the release. */
+.notes p { white-space: pre-line; overflow-wrap: anywhere; }
+.notes .btn { justify-self: start; }

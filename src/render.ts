@@ -5,6 +5,7 @@ import { renderApproval, trackRequests } from "./components/approval";
 import { renderQrOverlay } from "./components/qr-overlay";
 import { renderTabs } from "./components/tab-strip";
 import { syncTips } from "./components/tips";
+import { renderUpdateChip } from "./components/update-chip";
 import { $ } from "./dom";
 import { lang } from "./i18n";
 import { animate, still } from "./motion";
@@ -38,6 +39,7 @@ export function render() {
   const tab = currentTab();
   const session = sessionOf(tab);
   renderTabs();
+  renderUpdateChip();
   $("#bar").innerHTML = tab && session?.live ? addressBarHtml(tab, session) : "";
   renderPage();
   renderQrOverlay(session);

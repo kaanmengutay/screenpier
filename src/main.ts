@@ -12,6 +12,7 @@ import { setupPolling } from "./polling";
 import { render } from "./render";
 import { sendSavedChoices } from "./settings";
 import { state } from "./state";
+import { announceVersion, setupUpdates } from "./updates";
 import { setupWindow } from "./window";
 
 setupApproval();
@@ -26,10 +27,12 @@ sendSavedChoices().catch(fail);
 setupAppearance();
 render();
 setupPolling();
+setupUpdates();
 
 getVersion()
   .then((version) => {
     state.version = version;
     render();
+    announceVersion(version);
   })
   .catch(() => {});

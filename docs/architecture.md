@@ -43,6 +43,7 @@ flowchart LR
 | `video/` | Hardware H.264 encoding and the `Hub` that shares it between phones |
 | `preview.rs` | JPEG for the window |
 | `tray.rs` | System tray, hiding and showing the window |
+| `update.rs` | Looks for a new version and installs it |
 | `i18n.rs` | Language of the texts made in Rust |
 
 `capture/` and `video/` have one file per operating system plus `unsupported.rs`, which
@@ -88,6 +89,7 @@ actions.ts       data-act="name" -> function
 sessions.ts      starting and ending shares, deciding about devices
 sources.ts       list of screens and windows
 settings.ts      changing the settings
+updates.ts       new versions of the app
 polling.ts       asks Rust for sessions and previews while visible
 window.ts        window buttons, hiding, quitting
 appearance.ts    theme and language

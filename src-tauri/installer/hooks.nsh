@@ -35,6 +35,23 @@ ShowUninstDetails show
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
+  ; Each update leaves its downloaded installer in the temporary folder.
+  ${If} $UpdateMode <> 1
+    ${Do}
+      ClearErrors
+      FindFirst $R0 $R1 "$TEMP\${PRODUCTNAME}-*-updater-*"
+      FindClose $R0
+      ${If} $R1 == ""
+        ${ExitDo}
+      ${EndIf}
+      RMDir /r "$TEMP\$R1"
+      ${If} ${Errors}
+        ${ExitDo}
+      ${EndIf}
+    ${Loop}
+    ClearErrors
+  ${EndIf}
+
   ; WebView2 can hold its files for a moment after the app was closed, and then the
   ; first attempt to delete them leaves some behind.
   ${If} $DeleteAppDataCheckboxState = 1

@@ -132,3 +132,17 @@
 .menu button:hover, .menu button:focus-visible { background: var(--beam-soft); }
 .menu button.danger { color: var(--stop); }
 .menu button.danger:hover, .menu button.danger:focus-visible { background: var(--stop-soft); }
+
+/* A newer version is waiting. */
+#update { align-self: center; flex: none; }
+#update button {
+  height: 26px;
+  margin: 0 8px;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--action);
+  color: var(--on-action);
+}
+#update button:hover { background: var(--action-hover); }

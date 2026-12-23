@@ -3,7 +3,7 @@
  * nothing is redrawn on its own.
  */
 
-import type { Device, PhoneBar, Session, Settings, Source, Tab, Theme } from "./types";
+import type { Device, PhoneBar, Session, Settings, Source, Tab, Theme, Update } from "./types";
 
 /** `state.active` of the home page. */
 export const HOME = 0;
@@ -27,15 +27,22 @@ export const state = {
   /** Known while the settings tab is open. */
   settings: null as Settings | null,
 
+  /** A newer version of the app, or the search for one. */
+  update: { phase: "idle" } as Update,
+
   // Choices kept in localStorage; see `save`.
   theme: (localStorage.getItem("theme") ?? "dark") as Theme,
   fps: localStorage.getItem("fps") === "60" ? 60 : 30,
   phoneBar: (localStorage.getItem("phoneBar") ?? "a") as PhoneBar,
   /** Minimize and close hide the window to the system tray. */
   toTray: localStorage.getItem("tray") !== "off",
+  /** Look for new versions without being asked. */
+  autoUpdate: localStorage.getItem("updates") !== "off",
 };
 
-export const save = (key: "theme" | "fps" | "phoneBar" | "tray", value: string | number) =>
+type Saved = "theme" | "fps" | "phoneBar" | "tray" | "updates" | "version";
+
+export const save = (key: Saved, value: string | number) =>
   localStorage.setItem(key, String(value));
 
 let nextTab = 1;
@@ -56,6 +63,11 @@ export const sessionOf = (tab: Tab | undefined) =>
 /** Approved, connected devices. */
 export const watching = (session: Session): Device[] =>
   session.devices.filter((device) => !device.pending);
+/** Devices watching any live session. */
+export const watchingCount = () =>
+  state.sessions
+    .filter((session) => session.live)
+    .reduce((sum, session) => sum + watching(session).length, 0);
 /** Devices waiting for approval. */
 export const pending = (session: Session): Device[] =>
   session.devices.filter((device) => device.pending);

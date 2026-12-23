@@ -37,6 +37,7 @@ rustls = { version = "0.23", default-features = false, features = ["ring", "std"
 rcgen = "0.13"
 ring = "0.17"
 time = "0.3"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
 
 
 # Keep capture and JPEG encoding fast in development builds too.

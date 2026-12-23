@@ -1,4 +1,4 @@
-import { icon } from "../dom";
+import { esc, icon } from "../dom";
 import { lang, t, type Lang } from "../i18n";
 import { state } from "../state";
 import type { PhoneBar, Settings, Theme } from "../types";
@@ -13,6 +13,8 @@ export const settingsPage = (settings: Settings) => `
     ${phoneBarRow()}
     ${secureRow(settings)}
     ${trayRow()}
+    ${updateRow()}
+    ${autoUpdateRow()}
     ${tipsRow()}
   </section>`;
 
@@ -137,6 +139,52 @@ const trayRow = () => `
       t("Küçültünce ya da kapatınca pencere saatin yanındaki simgelere gizlenir, paylaşım sürer. Çıkmak için oradaki simgeye sağ tıklayıp “Çıkış” de.", "Minimizing or closing hides the window next to the clock and sharing continues. To quit, right-click the icon there and choose “Quit”."),
     )}
     ${toggle("tray", t("Arka planda çalış", "Run in the background"), state.toTray)}
+  </div>`;
+
+function updateRow() {
+  const { update } = state;
+  const button = (action: string, look: string, label: string, disabled = false) =>
+    `<button class="btn ${look}" data-act="${action}" ${disabled ? "disabled" : ""}>${label}</button>`;
+  const check = (disabled = false) =>
+    button("checkupdate", "quiet", t("Şimdi denetle", "Check now"), disabled);
+  const row = (text: string, control: string) => `
+    <div class="set" id="updates">
+      ${describe(t("Güncellemeler", "Updates"), text)}
+      ${control}
+    </div>`;
+
+  switch (update.phase) {
+    case "idle":
+      return row(t(`Yüklü sürüm: ${esc(state.version)}.`, `Installed version: ${esc(state.version)}.`), check());
+    case "checking":
+      return row(t("Yeni sürüm aranıyor…", "Looking for a new version…"), check(true));
+    case "current":
+      return row(t(`En yeni sürümü kullanıyorsun: ${esc(state.version)}.`, `You have the newest version: ${esc(state.version)}.`), check());
+    case "failed":
+      return row(t("Denetlenemedi. İnternet bağlantını kontrol edip yeniden dene.", "Could not check. Check your internet connection and try again."), check());
+  }
+
+  const version = esc(update.info.version);
+  const text = t(`Yeni sürüm hazır: ${version}. Sende ${esc(state.version)} var. Ayarların korunur; uygulama yeniden başlar.`, `Version ${version} is out. You have ${esc(state.version)}. Your settings stay; the app restarts.`);
+  const control =
+    update.phase === "downloading"
+      ? button("installupdate", "main", t(`İndiriliyor %${update.percent}`, `Downloading ${update.percent}%`), true)
+      : button("installupdate", "main", t("Güncelle", "Update"));
+  return `
+    ${row(text, control)}
+    <div class="cert notes">
+      ${update.info.notes ? `<p>${esc(update.info.notes)}</p>` : ""}
+      <button class="btn quiet" data-act="release" data-version="${version}">${icon("github")}${t("GitHub'da ayrıntılar", "Details on GitHub")}</button>
+    </div>`;
+}
+
+const autoUpdateRow = () => `
+  <div class="set">
+    ${describe(
+      t("Yeni sürümleri kendiliğinden ara", "Look for new versions automatically"),
+      t("Açılışta ve günde bir kez GitHub'a sorar; GitHub bu sırada IP adresini görür. Sen istemeden hiçbir şey indirilmez. Kapalıyken yalnızca “Şimdi denetle”ye basınca sorar.", "Asks GitHub at the start and once a day; GitHub sees your IP address then. Nothing is downloaded until you say so. While this is off, it asks only when you press “Check now”."),
+    )}
+    ${toggle("autoupdate", t("Yeni sürümleri kendiliğinden ara", "Look for new versions automatically"), state.autoUpdate)}
   </div>`;
 
 const tipsRow = () => `

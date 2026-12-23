@@ -10,6 +10,7 @@ frame sizes). The steps below need the running app. Do the ones that match your 
 | Window, styles | A, H, I |
 | Tray, window buttons | F, I |
 | Installer, files the app stores | J |
+| Updates | K |
 
 You can use a second browser window on the computer as the phone. Before a release, test
 with a real iPhone and a real Android device: full screen and rotating differ.
@@ -121,3 +122,20 @@ Use a build with its own name and folders, so that your settings stay. Save this
 2. Afterwards nothing in the README's "Uninstalling" table is left.
 3. Uninstall with the box cleared: the settings are still there after installing again.
 4. Install over an older version and choose to uninstall first: the box is not ticked.
+
+## K. Updates
+
+Build two versions of the test app from J with a throwaway key (`npx tauri signer generate`),
+its `pubkey`, `createUpdaterArtifacts`, an `endpoints` address on `127.0.0.1` and
+`dangerousInsecureTransportProtocol` in the test configuration. Never put that last option
+in `tauri.conf.json`. Install the older version and serve `latest.json` for the newer one.
+
+1. **New version** appears at the top, and Settings shows the notes. Nothing is downloaded
+   yet.
+2. **Update** shows the progress, the app restarts as the new version and says so. The
+   settings are kept.
+3. With a device connected, **Update** asks first.
+4. Change one byte of the installer on the server: the app refuses it and keeps running.
+5. Without a connection, **Check now** says that it could not check. At the start, nothing
+   is said.
+6. With automatic checks off, the server gets no request at the start.

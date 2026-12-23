@@ -25,6 +25,15 @@
       "csp": null
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEY2NEQ0Q0U5MEQ4NEEwMEUKUldRT29JUU42VXhOOXBhRTlBcGNCSHNyUzB0Vyt0RG9ZK1dndUNTc0UybjBZYnErY3ZncnczelMK",
+      "endpoints": [
+        "https://github.com/kaanmengutay/screenpier/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],

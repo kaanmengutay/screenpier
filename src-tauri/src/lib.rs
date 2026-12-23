@@ -7,6 +7,7 @@ mod server;
 mod sessions;
 mod tls;
 mod tray;
+mod update;
 mod video;
 mod viewer;
 
@@ -40,6 +41,8 @@ pub fn run() {
             tray::show(app)
         }))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Found::default())
         .on_window_event(|window, event| {
             if let WindowEvent::Resized(_) = event {
                 tray::follow_minimize(window);
@@ -75,7 +78,9 @@ pub fn run() {
             sessions::set_secure,
             set_language,
             set_frame_rate,
-            set_phone_bar
+            set_phone_bar,
+            update::check_update,
+            update::install_update
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

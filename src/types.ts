@@ -54,6 +54,17 @@ export interface Settings {
   fingerprint: string | null;
 }
 
+/** `update::UpdateInfo` in Rust. */
+export interface UpdateInfo {
+  version: string;
+  notes: string;
+}
+
+export type Update =
+  | { phase: "idle" | "checking" | "current" | "failed" }
+  | { phase: "available"; info: UpdateInfo }
+  | { phase: "downloading"; info: UpdateInfo; percent: number };
+
 /** Menu in the side panel of a session. */
 export type Panel = "devices" | "history" | "blocked";
 

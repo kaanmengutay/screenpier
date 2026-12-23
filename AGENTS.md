@@ -65,6 +65,8 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 - No device gets a picture before it is approved on the computer. Do not add a way
   around `Access`.
 - Secure mode never falls back to HTTP.
+- The app has no telemetry. A new outside connection, or a new thing stored, needs a good reason
+  and an entry under "Transparency" or "Uninstalling" in the README, in the same change.
 - New links opened by the app also need an entry in
   `src-tauri/capabilities/default.json`. Keep that file as short as possible.
 
@@ -98,5 +100,8 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 2. You ran the matching scenarios in `docs/test-scenarios.md`, and say which ones you
    could not run. Do not report something as tested when it was not.
 3. The README and `docs/` still describe what the app does.
-4. No personal data in the commit: real IP addresses, e-mail addresses, user folders,
+4. If users can notice the change, it has a line in `docs/releases/next.md`. Do not raise the
+   version, tag or publish unless the owner asks; [docs/versioning.md](docs/versioning.md)
+   says which number goes up.
+5. No personal data in the commit: real IP addresses, e-mail addresses, user folders,
    screenshots of a real desktop, keys or certificates.

@@ -41,3 +41,6 @@ desktop.ini
 design/logo/concept-*.svg
 design/logo/preview.html
 design/fonts/
+
+# Files for a GitHub release, made by `npm run release`
+/release/
