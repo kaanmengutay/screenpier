@@ -1,19 +1,22 @@
 # ScreenPier
 
-Show a monitor or an application window from your computer on a phone or tablet. The other device only needs a web browser.
+<img src="docs/images/flag-gb.svg" alt="" height="14"> **English** | <img src="docs/images/flag-tr.svg" alt="" height="14"> [Türkçe](README.tr.md)
 
-![A computer sharing its screen, and the same picture on a phone](docs/images/hero.png)
+Turn a tablet, a phone or a spare computer into a second screen. ScreenPier shows a monitor or an application window from your computer on any device on the same network that has a modern web browser; nothing has to be installed there.
+
+![A computer sharing its screen, and the same picture on a tablet, a laptop and a phone](docs/images/hero.png)
 
 > **Early development.** Screen sharing currently works on Windows only.
 
-The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or phones cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher; [Checking a download](#checking-a-download) shows how to make sure you have the right file.
+The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or other devices cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher; [Checking a download](#checking-a-download) shows how to make sure you have the right file.
 
 ## Features
 
 - Share a whole monitor or a single window
 - Several sharing sessions at once, one tab per session
-- Join by scanning a QR code
-- Phone toolbar for full screen, rotate, fill and touch lock, in three styles
+- Works on tablets, phones, laptops and desktop computers, several at once
+- Join by scanning a QR code, or by opening the address in a browser
+- Toolbar on the watching device for full screen, rotate, fill and touch lock, in three styles
 - Every new device must be approved on the computer before it can watch
 - Connection history, and blocking or unblocking devices per session
 - Low-latency video over WebRTC, encoded with hardware H.264 at 30 or 60 fps
@@ -47,21 +50,30 @@ Measured on one Windows 11 PC with a development build. RAM is the private memor
 
 Frames are scaled, converted and encoded on the graphics card, and only while a device is watching. Each state was measured for 10 seconds; long sessions have not been measured yet.
 
-## Using a phone as a second monitor
+## Which devices can be the second screen
+
+| Device | How to connect |
+|---|---|
+| Tablet or phone | Scan the QR code with the camera |
+| Spare laptop or desktop computer | Press **Copy address** in ScreenPier, send the address to that computer and open it in a browser |
+
+The watching device can run any system, such as Android, iOS, Windows, macOS or Linux. Only the computer that shares its screen needs Windows. Full screen and rotating depend on the browser; iPhones open the picture in their own video player.
+
+## Using another device as an extra monitor
 
 ScreenPier shares monitors that Windows already has. To get an extra one, use **either** of these:
 
 - **Virtual display driver:** install [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), a separate open-source project (MIT). Installing it needs administrator permission.
 - **Dummy plug:** a small HDMI or DisplayPort adapter that makes Windows think a monitor is connected. No software needed.
 
-Then press **Win + P**, choose **Extend**, share the new monitor in ScreenPier and drag windows onto it. The phone only shows the picture; touch control is not supported.
+Then press **Win + P**, choose **Extend**, share the new monitor in ScreenPier and drag windows onto it. The other device only shows the picture; it cannot control the computer by touch, mouse or keyboard.
 
 ## Security
 
 The video is always encrypted by WebRTC. How the connection is set up depends on **secure mode** (in Settings, off by default):
 
 - **Off:** the page and the connection setup use plain HTTP. Someone on the same network could read or tamper with them, and by copying what an approved device sends, connect as that device **without being approved**. Use this only on networks you trust, such as your home Wi-Fi.
-- **On:** only HTTPS is accepted. ScreenPier creates its own certificate, so the phone shows a warning the first time you connect. This protects against eavesdropping. It protects against an active attacker only if you compare the certificate fingerprint shown in Settings before accepting the warning.
+- **On:** only HTTPS is accepted. ScreenPier creates its own certificate, so the other device shows a warning the first time you connect. This protects against eavesdropping. It protects against an active attacker only if you compare the certificate fingerprint shown in Settings before accepting the warning.
 
 Either way, the computer asks you before a new device can watch. With secure mode off, that check does not stop someone who can sniff your network.
 
@@ -73,7 +85,7 @@ ScreenPier has no account, no ads, no analytics and no server of its own. Your p
 
 | Connection | When | What the other side learns |
 |---|---|---|
-| Phones and tablets on your network | While the app runs, it listens on ports 8765 and 8766 (or other free ports if they are taken) | Before approval: only a page that shows the pairing code. After approval: the picture of what you shared |
+| Devices on your network that open the address | While the app runs, it listens on ports 8765 and 8766 (or other free ports if they are taken) | Before approval: only a page that shows the pairing code. After approval: the picture of what you shared |
 | GitHub, to look for a new version | At the start and once a day. Can be turned off in Settings; then only when you press **Check now** | Your IP address and that the updater asked. No ID, settings or usage data are sent |
 | GitHub, to download a new version | Only after you press **Update** | The same |
 | Your web browser | Only when you click a link in the app | Whatever the page you open sees |
@@ -83,7 +95,7 @@ The window is drawn by Microsoft Edge WebView2, a Windows component. If it is mi
 **What it can and cannot do**
 
 - It captures only the monitor or window you pick, and encodes video only while an approved device is watching. The window also shows you small previews of what can be shared; they stay on the computer.
-- It does not record, save pictures to disk, capture sound, or let the phone control the computer.
+- It does not record, save pictures to disk, capture sound, or let the other device control the computer.
 - It runs without administrator rights. Only removing its firewall rule asks for them.
 - It does not start with Windows.
 - Connection history is kept in memory and is gone when the session ends.
@@ -126,7 +138,7 @@ These stay, because they are not part of ScreenPier:
 - WebView2, a Windows component that other apps use too.
 - A virtual display driver, if you installed one. Uninstall it separately.
 - Traces that Windows itself keeps about programs you ran.
-- On the phone: the toolbar choices and a random device key, in the browser's data for the computer's address. If you accepted the certificate or added the page to the home screen, remove those there.
+- On the watching device: the toolbar choices and a random device key, in the browser's data for the computer's address. If you accepted the certificate or added the page to the home screen, remove those there.
 
 To uninstall without a window, run `"%LOCALAPPDATA%\ScreenPier\uninstall.exe" /S /DELETEAPPDATA`. Nobody can answer questions then, so a firewall rule stays.
 

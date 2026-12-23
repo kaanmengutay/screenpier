@@ -1,0 +1,170 @@
+# ScreenPier
+
+<img src="docs/images/flag-gb.svg" alt="" height="14"> [English](README.md) | <img src="docs/images/flag-tr.svg" alt="" height="14"> **Türkçe**
+
+Tabletini, telefonunu veya boşta duran bilgisayarını ikinci ekrana çevir. ScreenPier, bilgisayarındaki bir monitörü veya uygulama penceresini aynı ağdaki, güncel bir web tarayıcısı olan her cihazda gösterir. O cihaza bir şey kurman gerekmez.
+
+![Ekranını paylaşan bir bilgisayar ve aynı görüntüyü gösteren tablet, dizüstü bilgisayar ve telefon](docs/images/tr/hero.png)
+
+> **Erken geliştirme aşamasında.** Ekran paylaşımı şu an yalnızca Windows'ta çalışıyor.
+
+Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğini sorar. Özel ağlar için izin ver, yoksa diğer cihazlar bağlanamaz. Kurulum dosyalarında henüz Windows kod imzası yok, bu yüzden Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. Doğru dosyayı indirdiğinden nasıl emin olacağın [İndirilen dosyayı kontrol etme](#indirilen-dosyayı-kontrol-etme) bölümünde.
+
+## Özellikler
+
+- Bütün bir monitörü veya tek bir pencereyi paylaşma
+- Aynı anda birden fazla paylaşım, her oturum için bir sekme
+- Tablet, telefon, dizüstü ve masaüstü bilgisayarlarda çalışır, aynı anda birden fazla cihaz izleyebilir
+- QR kodu okutarak veya adresi tarayıcıda açarak bağlanma
+- İzleyen cihazda tam ekran, döndürme, doldurma ve dokunma kilidi çubuğu, üç farklı görünümde
+- Her yeni cihaz izlemeden önce bilgisayardan onaylanır
+- Bağlantı geçmişi, oturum bazında cihaz engelleme ve engeli kaldırma
+- WebRTC ile düşük gecikmeli görüntü, 30 veya 60 fps'te donanımsal H.264
+- İsteğe bağlı HTTPS, koyu veya açık tema
+- İngilizce ve Türkçe arayüz
+- Küçültülünce veya kapatılınca saatin yanındaki simgelerden paylaşmaya devam eder
+- Yeni sürümleri haber verir, yalnızca sen istersen kurar
+
+## Nasıl çalışır
+
+| 1. Ekran veya uygulama seç | 2. Kodu okut |
+|---|---|
+| ![Paylaşılabilecek pencerelerin listesi](docs/images/tr/pick.png) | ![Bir oturumun QR kodu](docs/images/tr/scan.png) |
+| **3. Cihazı onayla** | **Kendine göre ayarla** |
+| ![Eşleşme kodunu gösteren soru](docs/images/tr/approve.png) | ![Ayarlar sayfası](docs/images/tr/settings.png) |
+
+Ekran görüntülerinde örnek içerik kullanıldı.
+
+## Kaynak kullanımı
+
+Windows 11 yüklü tek bir bilgisayarda, geliştirme sürümüyle ölçüldü. RAM, WebView2 arayüzü dahil bütün ScreenPier işlemlerinin özel belleğidir. CPU, işlemcinin tamamına göre orandır.
+
+| Durum | RAM | CPU |
+|---|---|---|
+| Paylaşım yok, ana sayfa açık | yaklaşık 115 MB | yaklaşık %0,3 |
+| Paylaşım açık, bağlı cihaz yok | yaklaşık 140 MB | %1'in altında |
+| Aynısı, pencere gizli | yaklaşık 105 MB | yaklaşık %0,1 |
+| Bir pencere 1080p, 30 fps ile bir cihaza yayınlanıyor | yaklaşık 165 MB | yaklaşık %1,5 |
+| Aynısı, 60 fps | yaklaşık 170 MB | yaklaşık %2,5 |
+| 30 fps yayın, pencere gizli | yaklaşık 140 MB | yaklaşık %0,8 |
+
+Kareler ekran kartında ölçeklenir, dönüştürülür ve sıkıştırılır, bu da yalnızca bir cihaz izlerken yapılır. Her durum 10 saniye ölçüldü, uzun süreli oturumlar henüz ölçülmedi.
+
+## Hangi cihazlar ikinci ekran olabilir
+
+| Cihaz | Nasıl bağlanır |
+|---|---|
+| Tablet veya telefon | QR kodu kamerayla okut |
+| Boşta duran dizüstü veya masaüstü bilgisayar | ScreenPier'da **Adresi kopyala**'ya bas, adresi o bilgisayara gönder ve tarayıcıda aç |
+
+İzleyen cihazda Android, iOS, Windows, macOS veya Linux gibi herhangi bir sistem olabilir. Windows yalnızca ekranını paylaşan bilgisayarda gerekir. Tam ekran ve döndürme tarayıcıya bağlıdır; iPhone görüntüyü kendi video oynatıcısında açar.
+
+## Başka bir cihazı fazladan monitör olarak kullanma
+
+ScreenPier, Windows'ta zaten var olan monitörleri paylaşır. Fazladan bir monitör için şunlardan **birini** kullan:
+
+- **Sanal ekran sürücüsü:** Ayrı bir açık kaynak proje (MIT) olan [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver)'ı kur. Kurulum yönetici izni ister.
+- **Dummy plug:** Windows'a monitör takılıymış gibi gösteren küçük bir HDMI veya DisplayPort adaptörü. Yazılım gerekmez.
+
+Sonra **Win + P** tuşlarına basıp **Genişlet**'i seç, yeni monitörü ScreenPier'da paylaş ve pencereleri oraya sürükle. Diğer cihaz yalnızca görüntüyü gösterir; dokunarak, fareyle veya klavyeyle bilgisayarını kontrol edemez.
+
+## Güvenlik
+
+Görüntü her zaman WebRTC ile şifrelenir. Bağlantının nasıl kurulduğu **güvenli moda** bağlıdır (Ayarlar'da, başta kapalı):
+
+- **Kapalı:** Sayfa ve bağlantı kurulumu düz HTTP kullanır. Aynı ağdaki biri bunları okuyabilir veya değiştirebilir. Onaylı bir cihazın gönderdiklerini kopyalayarak **onay almadan** o cihaz gibi bağlanabilir. Bunu yalnızca evindeki Wi-Fi gibi güvendiğin ağlarda kullan.
+- **Açık:** Yalnızca HTTPS kabul edilir. ScreenPier kendi sertifikasını oluşturur, bu yüzden diğer cihaz ilk bağlantıda uyarı gösterir. Bu mod dinlenmeye karşı korur. Araya giren bir saldırgana karşı ise ancak uyarıyı kabul etmeden önce sertifikanın parmak izini Ayarlar'da gösterilenle karşılaştırırsan korur.
+
+Her iki durumda da yeni bir cihaz izlemeden önce bilgisayar sana sorar. Güvenli mod kapalıyken bu soru, ağını dinleyebilen birini durdurmaz.
+
+## Şeffaflık
+
+ScreenPier'da hesap, reklam, analiz ve bize ait bir sunucu yoktur. Görüntün, yerel ağın üzerinden bilgisayarından doğrudan onayladığın cihazlara gider.
+
+**Nereye bağlanır**
+
+| Bağlantı | Ne zaman | Karşı taraf ne öğrenir |
+|---|---|---|
+| Ağında bu adresi açan cihazlar | Uygulama açıkken 8765 ve 8766 portlarını dinler (doluysa boş başka portları) | Onaydan önce: yalnızca eşleşme kodunu gösteren bir sayfa. Onaydan sonra: paylaştığın görüntü |
+| Yeni sürüm aramak için GitHub | Açılışta ve günde bir kez. Ayarlar'dan kapatılabilir, o zaman yalnızca **Şimdi denetle**'ye basınca | IP adresin ve güncelleyicinin sorduğu. Kimlik, ayar veya kullanım verisi gönderilmez |
+| Yeni sürümü indirmek için GitHub | Yalnızca **Güncelle**'ye bastıktan sonra | Aynısı |
+| Web tarayıcın | Yalnızca uygulamadaki bir bağlantıya tıklayınca | Açtığın sayfa ne görüyorsa |
+
+Pencereyi bir Windows bileşeni olan Microsoft Edge WebView2 çizer. Bilgisayarda yoksa kurulum programı onu Microsoft'tan indirir. WebView2, Microsoft'un kendi gizlilik koşullarına tabidir ve ne gönderdiğini ScreenPier kontrol etmez.
+
+**Ne yapabilir, ne yapamaz**
+
+- Yalnızca seçtiğin monitörü veya pencereyi yakalar, görüntüyü yalnızca onaylı bir cihaz izlerken sıkıştırır. Pencerede paylaşılabilecek ekranların küçük önizlemeleri de görünür, bunlar bilgisayarda kalır.
+- Kayıt yapmaz, görüntüleri diske yazmaz, ses almaz, diğer cihazın bilgisayarı kontrol etmesine izin vermez.
+- Yönetici hakları olmadan çalışır. Yalnızca güvenlik duvarı kuralını silmek yönetici izni ister.
+- Windows ile birlikte başlamaz.
+- Bağlantı geçmişi bellekte tutulur ve oturum bitince silinir.
+
+Bilgisayarında neleri sakladığı ve bunların nasıl silineceği [Kaldırma](#kaldırma) bölümünde. Bilinen zayıf noktalar [Güvenlik](#güvenlik) bölümünde ve [Known limits](docs/architecture.md#known-limits) (İngilizce) sayfasında.
+
+## Güncellemeler
+
+Yeni bir sürüm çıkınca pencerenin üstünde **Yeni sürüm** düğmesi belirir ve nelerin değiştiğini gösterir. Sen **Güncelle**'ye basmadan hiçbir şey indirilmez veya kurulmaz. Basınca uygulama yeniden başlar, paylaşım durur, ayarların kalır.
+
+Her güncelleme, yalnızca projenin sahibinde bulunan bir anahtarla imzalanır. Uygulama, imzası tutmayan veya başka bir sürüm için imzalanmış dosyayı reddeder.
+
+### İndirilen dosyayı kontrol etme
+
+ScreenPier'ı yalnızca bu deponun [Releases](https://github.com/kaanmengutay/screenpier/releases) sayfasından indir. Her sürümde bir `SHA256SUMS.txt` dosyası bulunur. PowerShell'de şu komut aynı değeri göstermelidir:
+
+```powershell
+Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
+```
+
+Bu, dosyanın sürüm sayfasındaki dosya olduğunu gösterir. Hazır bir dosyaya güvenmek istemezsen [kaynaktan derle](#kaynaktan-derleme).
+
+## Kaldırma
+
+Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar** bölümünü aç, ScreenPier'ı bul ve **Kaldır**'ı seç. ScreenPier açıksa kaldırma programı onu kapatmak için sorar, sildiği her dosyayı da listeler. ScreenPier'ın bilgisayara koyduğu her şey şunlardır:
+
+| Ne | Nerede | Ne zaman silinir |
+|---|---|---|
+| Program | `%LOCALAPPDATA%\ScreenPier` | her zaman |
+| Kısayollar | masaüstü, Başlat menüsü | her zaman |
+| Güvenli mod ayarı, sertifikası ve özel anahtarı | `%APPDATA%\io.github.kaanmengutay.screenpier` | **Ayarlarımı, sertifikamı ve önbelleği de sil** işaretliyse (başta işaretlidir) |
+| Dil, tema ve diğer seçimler, tarayıcı önbelleği | `%LOCALAPPDATA%\io.github.kaanmengutay.screenpier` | aynı |
+| Kayıt defteri girdileri | `HKCU\Software\kaanmengutay\ScreenPier` | aynı |
+| Yüklü uygulamalar listesindeki kayıt | kayıt defteri | her zaman |
+| İndirilen güncellemeler | `%TEMP%\ScreenPier-…-updater-…` | her zaman |
+| İzin verdiysen güvenlik duvarı kuralı | Windows Güvenlik Duvarı | **Evet** dersen; yönetici izni ister |
+
+Şunlar ScreenPier'ın parçası olmadığı için kalır:
+
+- Başka uygulamaların da kullandığı bir Windows bileşeni olan WebView2.
+- Kurduysan sanal ekran sürücüsü. Onu ayrıca kaldır.
+- Çalıştırdığın programlar hakkında Windows'un kendi tuttuğu izler.
+- İzleyen cihazda: çubuk seçimleri ve rastgele bir cihaz anahtarı, tarayıcının bilgisayarının adresi için tuttuğu verilerde. Sertifikayı kabul ettiysen veya sayfayı ana ekrana eklediysen bunları o cihazdan sil.
+
+Pencere açmadan kaldırmak için `"%LOCALAPPDATA%\ScreenPier\uninstall.exe" /S /DELETEAPPDATA` komutunu çalıştır. O sırada soruları yanıtlayacak kimse olmadığı için güvenlik duvarı kuralı kalır.
+
+## Kaynaktan derleme
+
+[Node.js](https://nodejs.org), [Rust](https://rustup.rs) ve Windows'ta Windows SDK ile birlikte Visual Studio C++ Build Tools gerekir.
+
+```sh
+npm install
+npm run tauri dev    # geliştirme sürümünü çalıştırır
+npm run tauri build  # kurulum dosyasını derler (güncelleme imzası olmadan)
+npm run check        # tipler, biçim, lint ve testler
+```
+
+## Katkıda bulunma
+
+[CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak. [docs/architecture.md](docs/architecture.md) parçaların nasıl birleştiğini, [docs/test-scenarios.md](docs/test-scenarios.md) neyin test edileceğini anlatır. İnsanlar ve yapay zekâ ajanları için kurallar [AGENTS.md](AGENTS.md) dosyasındadır. Bu belgeler İngilizcedir.
+
+## Yol haritası
+
+- macOS ve Linux desteği
+
+## Lisans
+
+[MIT](LICENSE)
+
+Uygulamayla gelen [Geist](https://github.com/vercel/geist-font) yazı tipleri [SIL Open Font License](src/fonts/OFL.txt) ile lisanslanmıştır.
+
+ScreenPier, [Deskreen](https://github.com/pavlobu/deskreen)'in arkasındaki fikirden ilham aldı ve sıfırdan yazıldı, onunla ortak kodu yoktur.

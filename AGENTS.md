@@ -1,7 +1,7 @@
 # Rules for working on ScreenPier
 
 For people and AI coding agents. ScreenPier shows a monitor or window of a computer
-in the browser of a phone or tablet: Rust and Tauri 2 on the computer, plain
+in the browser of a tablet, phone or another computer: Rust and Tauri 2 on the computer, plain
 TypeScript for the window, plain JavaScript for the phone page. It runs on Windows;
 macOS and Linux are planned.
 
@@ -42,7 +42,8 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 
 **Language**
 
-- Code, comments, logs, commits and docs are in English.
+- Code, comments, logs, commits and docs are in English. The README also exists in Turkish:
+  change `README.md` and `README.tr.md` together, section by section.
 - Text a user sees exists in Turkish and English, side by side: `t("Türkçe", "English")`
   in TypeScript and on the phone page, `tr("Türkçe", "English")` in Rust. Never add one
   without the other.
