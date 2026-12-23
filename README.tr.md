@@ -6,9 +6,11 @@ Tabletini, telefonunu veya boşta duran bilgisayarını ikinci ekrana çevir. Sc
 
 ![Ekranını paylaşan bir bilgisayar ve aynı görüntüyü gösteren tablet, dizüstü bilgisayar ve telefon](docs/images/tr/hero.png)
 
-> **Erken geliştirme aşamasında.** Ekran paylaşımı şu an yalnızca Windows'ta çalışıyor. Henüz indirilecek bir kurulum dosyası yok; ilk sürüme kadar [kaynak koddan derleyebilirsin](#kaynaktan-derleme).
+> **Erken geliştirme aşamasında.** Ekran paylaşımı şu an yalnızca Windows'ta çalışıyor.
 
-Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğini sorar. Özel ağlar için izin ver, yoksa diğer cihazlar bağlanamaz. Kurulum dosyalarında henüz Windows kod imzası yok, bu yüzden Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. Doğru dosyayı indirdiğinden nasıl emin olacağın [İndirilen dosyayı kontrol etme](#indirilen-dosyayı-kontrol-etme) bölümünde.
+**[Windows için ScreenPier'ı indir](https://github.com/kaanmengutay/screenpier/releases/latest)**: Adı `setup.exe` ile biten dosyayı al. İstersen [kaynak koddan da derleyebilirsin](#kaynaktan-derleme).
+
+Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğini sorar. Özel ağlar için izin ver, yoksa diğer cihazlar bağlanamaz. Kurulum dosyalarında henüz Windows kod imzası yok, bu yüzden Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. Nedeni ve dosyanın nasıl kontrol edileceği [Windows kurulum dosyası için uyarı veriyor](#windows-kurulum-dosyası-için-uyarı-veriyor) bölümünde.
 
 ## Özellikler
 
