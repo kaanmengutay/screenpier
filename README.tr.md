@@ -35,6 +35,36 @@ Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğin
 
 Ekran görüntülerinde örnek içerik kullanıldı.
 
+### Adım adım
+
+1. İki cihazı da **aynı ağa**, örneğin aynı Wi-Fi'a bağla. Bilgisayar aynı modeme kabloyla da bağlı olabilir. İnternet bağlantısı gerekmez.
+2. ScreenPier'da yeni oturum başlat, bir monitör veya pencere seç.
+3. Diğer cihazda QR kodu okut veya adresi tarayıcıda aç.
+4. İki ekrandaki kodu karşılaştır ve bilgisayarda **İzin ver**'e bas.
+5. Çubuğu açmak için görüntüye dokun: tam ekran, döndür, doldur ve dokunma kilidi. 5 saniye sonra yeniden gizlenir.
+
+Durdurmak için bir cihazın yanındaki **Kes**'e, herkes için **Paylaşımı durdur**'a bas.
+
+**Bağlanmıyor mu?** Önce şunlara bak:
+
+- İki cihaz da aynı ağda olmalı, mobil veri veya VPN kullanmamalı.
+- Misafir Wi-Fi'ı olmamalı. Misafir ağları çoğu zaman cihazların birbirini görmesini engeller.
+- Windows Güvenlik Duvarı, kullandığın ağ türünde ScreenPier'a izin vermeli. Windows birçok ev ağını ortak ağ sayar.
+
+## Ayarlar
+
+| Ayar | Ne yapar | Başta |
+|---|---|---|
+| Dil | İngilizce veya Türkçe. Diğer cihazdaki sayfa o cihazın dilini kullanır | İngilizce |
+| Görünüm | Koyu, açık veya Windows ile aynı | Koyu |
+| Kare hızı | 30 veya 60 fps. 60 daha akıcıdır, bilgisayarı ve ağı daha çok yorar. Yeni paylaşımlarda geçerli olur | 30 fps |
+| Telefon çubuğu | İzleyen cihazdaki düğmelerin yeri: hap, kenar veya üst şerit | Hap |
+| Güvenli mod | Sayfayı HTTPS ile şifreler, paylaşılan ağlar içindir. İzleyen cihazın ekranını açık tutabilmesini de sağlar. Bkz. [Güvenlik](#güvenlik) | Kapalı |
+| Arka planda çalış | Küçültünce veya kapatınca pencere saatin yanına gizlenir, paylaşım sürer. Çıkmak için oradaki simgeye sağ tıkla | Açık |
+| Güncellemeler | Yüklü sürümü gösterir, **Şimdi denetle** ile yenisini arar | |
+| Yeni sürümleri kendiliğinden ara | Açılışta ve günde bir kez GitHub'a sorar. Bkz. [Güncellemeler](#güncellemeler) | Açık |
+| İpuçları | İlk kullanımda çıkan balonları yeniden gösterir | |
+
 ## Kaynak kullanımı
 
 Windows 11 yüklü tek bir bilgisayarda, geliştirme sürümüyle ölçüldü. RAM, WebView2 arayüzü dahil bütün ScreenPier işlemlerinin özel belleğidir. CPU, işlemcinin tamamına göre orandır.

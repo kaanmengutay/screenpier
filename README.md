@@ -35,6 +35,36 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 
 The screenshots use sample content.
 
+### Step by step
+
+1. Connect both devices to the **same network**, for example the same Wi-Fi. The computer may also use a cable to the same router. An internet connection is not needed.
+2. Start a new session in ScreenPier and pick a monitor or a window.
+3. On the other device, scan the QR code or open the address in a browser.
+4. Compare the code on both screens and press **Allow** on the computer.
+5. Tap the picture to show the toolbar: full screen, rotate, fill and touch lock. It hides again after 5 seconds.
+
+To stop, press **Disconnect** next to a device, or **Stop sharing** for everyone.
+
+**It does not connect?** Check these first:
+
+- Both devices are on the same network, and neither uses mobile data or a VPN.
+- It is not a guest Wi-Fi. Guest networks often keep devices apart.
+- Windows Firewall allows ScreenPier on the type of network you use. Windows treats many home networks as public.
+
+## Settings
+
+| Setting | What it does | At first |
+|---|---|---|
+| Language | English or Turkish. The page on the other device follows that device's language | English |
+| Appearance | Dark, light, or the same as Windows | Dark |
+| Frame rate | 30 or 60 fps. 60 is smoother and uses more power and network. Applies to new shares | 30 fps |
+| Phone toolbar | Where the buttons appear on the watching device: pill, edge or top strip | Pill |
+| Secure mode | Encrypts the page with HTTPS; meant for shared networks. It also lets the watching device keep its screen on. See [Security](#security) | Off |
+| Run in the background | Minimizing or closing hides the window next to the clock and sharing continues. To quit, right-click the icon there | On |
+| Updates | Shows your version and looks for a new one with **Check now** | |
+| Look for new versions automatically | Asks GitHub at the start and once a day. See [Updates](#updates) | On |
+| Tips | Shows the first-use bubbles again | |
+
 ## Resource use
 
 Measured on one Windows 11 PC with a development build. RAM is the private memory of all ScreenPier processes, including the WebView2 interface; CPU is a share of the whole processor.
