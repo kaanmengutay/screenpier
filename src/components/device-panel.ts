@@ -1,7 +1,7 @@
-import { esc } from "../dom";
+import { deviceIcon, esc } from "../dom";
 import { lang, t } from "../i18n";
 import { watching } from "../state";
-import type { Device, Panel, Session, Tab } from "../types";
+import type { Device, Form, Panel, Session, Tab } from "../types";
 
 const clock = (at: number) =>
   new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
@@ -17,15 +17,16 @@ const logText = (kind: Session["history"][number]["kind"]) =>
 interface Entry {
   /** Colour of the dot: on, connected, left, disconnected or blocked. */
   mark: string;
+  form: Form;
   name: string;
   address: string;
   detail: string;
   button?: string;
 }
 
-const entryHtml = ({ mark, name, address, detail, button = "" }: Entry) => `
+const entryHtml = ({ mark, form, name, address, detail, button = "" }: Entry) => `
   <li class="entry ${mark}" title="${esc(address)}">
-    <span class="pip"></span>
+    <span class="kind">${deviceIcon(form)}<i class="pip"></i></span>
     <div><b class="cut">${esc(name)}</b><small class="cut">${esc(detail)}</small></div>
     ${button}
   </li>`;

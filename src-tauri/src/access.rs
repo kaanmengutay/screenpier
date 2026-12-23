@@ -24,11 +24,27 @@ pub enum Decision {
     Gone,
 }
 
+#[derive(Clone, Copy, PartialEq, Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Form {
+    Phone,
+    Tablet,
+    Computer,
+    Unknown,
+}
+
+/// What a device says it is.
+#[derive(Clone, Copy, Serialize)]
+pub struct Model {
+    pub form: Form,
+    pub name: &'static str,
+}
+
 struct Device {
     id: u32,
     /// Random key stored by the browser.
     key: String,
-    name: &'static str,
+    model: Model,
     address: String,
     /// 4-digit pairing code shown on both screens.
     code: String,
@@ -40,7 +56,8 @@ struct Device {
 #[derive(Serialize)]
 pub struct DeviceInfo {
     pub id: u32,
-    pub name: &'static str,
+    #[serde(flatten)]
+    pub model: Model,
     pub address: String,
     pub code: String,
     pub pending: bool,
@@ -49,7 +66,8 @@ pub struct DeviceInfo {
 /// One line of the connection history.
 #[derive(Serialize, Clone)]
 pub struct Entry {
-    pub name: &'static str,
+    #[serde(flatten)]
+    pub model: Model,
     pub address: String,
     /// "connected", "left", "disconnected" or "blocked".
     pub kind: &'static str,
@@ -80,7 +98,7 @@ impl Default for Access {
 
 impl Access {
     /// Registers a new connection. `None` if too many devices are already waiting.
-    pub fn join(&self, key: &str, name: &'static str, address: String) -> Option<(u32, String)> {
+    pub fn join(&self, key: &str, model: Model, address: String) -> Option<(u32, String)> {
         let mut devices = self.devices.lock().ok()?;
         if let Some(device) = devices.iter_mut().find(|d| d.key == key) {
             device.connections += 1;
@@ -103,7 +121,7 @@ impl Access {
         devices.push(Device {
             id,
             key: key.to_owned(),
-            name,
+            model,
             address,
             code: code.clone(),
             decision: Decision::Pending,
@@ -195,7 +213,7 @@ impl Access {
             .duration_since(UNIX_EPOCH)
             .map_or(0, |time| time.as_millis() as u64);
         history.push(Entry {
-            name: device.name,
+            model: device.model,
             address: device.address.clone(),
             kind,
             at,
@@ -232,7 +250,7 @@ impl Access {
             .filter(|d| wanted(d))
             .map(|d| DeviceInfo {
                 id: d.id,
-                name: d.name,
+                model: d.model,
                 address: d.address.clone(),
                 code: d.code.clone(),
                 pending: d.decision == Decision::Pending,
@@ -242,19 +260,28 @@ impl Access {
 }
 
 /// Rough device type from the browser's user agent. It cannot be verified;
-/// it is only a hint for the user.
-pub fn device_name(user_agent: &str) -> &'static str {
-    [
-        ("iPhone", "iPhone"),
-        ("iPad", "iPad"),
-        ("Android", tr("Android cihaz", "Android device")),
-        ("Windows", tr("Windows bilgisayar", "Windows computer")),
-        ("Macintosh", tr("Mac veya iPad", "Mac or iPad")),
-        ("Linux", tr("Linux bilgisayar", "Linux computer")),
-    ]
-    .iter()
-    .find(|(needle, _)| user_agent.contains(needle))
-    .map_or(tr("Bilinmeyen cihaz", "Unknown device"), |(_, name)| name)
+/// it is only a hint for the user. `touch` tells apart tablets that ask for desktop
+/// pages: an iPad then calls itself a Mac and an Android tablet a Linux computer.
+pub fn device_model(user_agent: &str, touch: bool) -> Model {
+    let has = |needle| user_agent.contains(needle);
+    let (form, name) = if has("iPhone") {
+        (Form::Phone, "iPhone")
+    } else if has("iPad") || (has("Macintosh") && touch) {
+        (Form::Tablet, "iPad")
+    } else if has("Android") && has("Mobile") {
+        (Form::Phone, tr("Android telefon", "Android phone"))
+    } else if has("Android") || (has("Linux") && touch) {
+        (Form::Tablet, tr("Android tablet", "Android tablet"))
+    } else if has("Windows") {
+        (Form::Computer, tr("Windows bilgisayar", "Windows computer"))
+    } else if has("Macintosh") {
+        (Form::Computer, "Mac")
+    } else if has("Linux") {
+        (Form::Computer, tr("Linux bilgisayar", "Linux computer"))
+    } else {
+        (Form::Unknown, tr("Bilinmeyen cihaz", "Unknown device"))
+    };
+    Model { form, name }
 }
 
 #[cfg(test)]
@@ -263,8 +290,22 @@ mod tests {
 
     fn join(access: &Access, key: &str) -> Option<u32> {
         access
-            .join(key, "iPhone", "192.0.2.2".into())
+            .join(key, device_model("iPhone", true), "192.0.2.2".into())
             .map(|(id, _)| id)
+    }
+
+    #[test]
+    fn device_forms_are_recognized() {
+        let form = |user_agent, touch| device_model(user_agent, touch).form;
+        assert_eq!(form("(iPhone; CPU iPhone OS 18_0)", true), Form::Phone);
+        assert_eq!(form("(Linux; Android 16) Mobile Safari", true), Form::Phone);
+        assert_eq!(form("(Linux; Android 16) Safari", true), Form::Tablet);
+        assert_eq!(form("(X11; Linux x86_64)", true), Form::Tablet);
+        assert_eq!(form("(X11; Linux x86_64)", false), Form::Computer);
+        assert_eq!(form("(Macintosh; Intel Mac OS X)", true), Form::Tablet);
+        assert_eq!(form("(Macintosh; Intel Mac OS X)", false), Form::Computer);
+        assert_eq!(form("(Windows NT 10.0)", true), Form::Computer);
+        assert_eq!(form("", false), Form::Unknown);
     }
 
     #[test]

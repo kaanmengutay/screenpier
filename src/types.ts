@@ -11,9 +11,13 @@ export interface Source {
   minimized: boolean;
 }
 
-/** A phone or tablet: `access::DeviceInfo` in Rust. */
+/** What a device says it is; only a hint. `access::Form` in Rust. */
+export type Form = "phone" | "tablet" | "computer" | "unknown";
+
+/** A watching device: `access::DeviceInfo` in Rust. */
 export interface Device {
   id: number;
+  form: Form;
   name: string;
   address: string;
   /** Pairing code shown on both screens. */
@@ -24,6 +28,7 @@ export interface Device {
 
 /** One line of the connection history: `access::Entry` in Rust. */
 export interface LogEntry {
+  form: Form;
   name: string;
   address: string;
   kind: "connected" | "left" | "disconnected" | "blocked";

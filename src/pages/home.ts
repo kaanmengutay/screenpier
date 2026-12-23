@@ -1,5 +1,5 @@
 import { badge } from "../components/badge";
-import { esc, icon } from "../dom";
+import { deviceIcon, esc, icon } from "../dom";
 import { deviceCount, t } from "../i18n";
 import { picture, sessionImage } from "../images";
 import { sessionOf, state, watching } from "../state";
@@ -110,7 +110,7 @@ function deviceChips(session: Session) {
   const visible = 4;
   const chips = devices
     .slice(0, visible)
-    .map((device) => `<span class="dev">${icon("device")}${esc(device.name)}</span>`)
+    .map((device) => `<span class="dev">${deviceIcon(device.form)}${esc(device.name)}</span>`)
     .join("");
   const more = devices.length - visible;
   return chips + (more > 0 ? `<span class="dev">+${more}</span>` : "");

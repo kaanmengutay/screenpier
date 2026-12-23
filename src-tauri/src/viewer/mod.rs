@@ -4,7 +4,7 @@
 //! picture goes over WebRTC (see `peer`). Messages are JSON with a `type`; the
 //! other end is `viewer.js`.
 
-use crate::access::{Decision, device_name};
+use crate::access::{Decision, device_model};
 use crate::peer;
 use crate::server::{Notify, Registry, Shared, find, for_phone};
 use axum::Extension;
@@ -70,20 +70,24 @@ pub async fn upgrade(
     let user_agent = headers
         .get(header::USER_AGENT)
         .and_then(|value| value.to_str().ok())
-        .unwrap_or_default();
-    let name = device_name(user_agent);
+        .unwrap_or_default()
+        .to_owned();
     ws.max_message_size(64 * 1024)
         .on_upgrade(move |mut socket| async move {
             // The first message is the device key.
-            let hello = receive(&mut socket, "hello", "device");
-            let Ok(Some(key)) = timeout(SILENCE_LIMIT, hello).await else {
+            let hello = receive(&mut socket, "hello");
+            let Ok(Some(hello)) = timeout(SILENCE_LIMIT, hello).await else {
                 return;
             };
+            let Some(key) = hello["device"].as_str() else {
+                return;
+            };
+            let model = device_model(&user_agent, hello["touch"] == true);
             if key.len() < 16 || key.len() > 64 {
                 return;
             }
             let address = address.ip().to_string();
-            let Some((device, code)) = shared.access.join(&key, name, address) else {
+            let Some((device, code)) = shared.access.join(key, model, address) else {
                 let _ = send(&mut socket, json!({ "type": "rejected" })).await;
                 return;
             };
@@ -102,11 +106,11 @@ pub async fn upgrade(
 }
 
 /// The next data message. Ping and pong only show that the device is still there.
-async fn receive(socket: &mut WebSocket, kind: &str, field: &str) -> Option<String> {
+async fn receive(socket: &mut WebSocket, kind: &str) -> Option<Value> {
     loop {
         match socket.recv().await? {
             Ok(Message::Ping(_) | Message::Pong(_)) => {}
-            Ok(message) => return read_field(message, kind, field),
+            Ok(message) => return read_message(message, kind),
             Err(_) => return None,
         }
     }
@@ -114,14 +118,17 @@ async fn receive(socket: &mut WebSocket, kind: &str, field: &str) -> Option<Stri
 
 /// Reads one text field from a JSON message of the expected type.
 fn read_field(message: Message, kind: &str, field: &str) -> Option<String> {
+    read_message(message, kind)?[field]
+        .as_str()
+        .map(str::to_owned)
+}
+
+fn read_message(message: Message, kind: &str) -> Option<Value> {
     let Message::Text(text) = message else {
         return None;
     };
     let message: Value = serde_json::from_str(&text).ok()?;
-    if message["type"] != kind {
-        return None;
-    }
-    message[field].as_str().map(str::to_owned)
+    (message["type"] == kind).then_some(message)
 }
 
 /// Pings the device. `false` if it has been silent too long or cannot be reached.

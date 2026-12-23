@@ -66,7 +66,7 @@ JSON over the WebSocket; `viewer/mod.rs` on one side, `viewer.js` on the other.
 
 | `type` | From | Content |
 |---|---|---|
-| `hello` | phone | `device`: the browser's key, 16–64 characters |
+| `hello` | phone | `device`: the browser's key, 16–64 characters; `touch`: whether touch is its main input, to tell tablets from computers |
 | `waiting` | computer | `code`: pairing code to show |
 | `approved` | computer | – |
 | `offer` | phone | `sdp` |

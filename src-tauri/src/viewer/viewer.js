@@ -115,8 +115,10 @@ const handlers = new Map(Object.entries({
 function connect() {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
   const socket = new WebSocket(`${scheme}://${location.host}${location.pathname}/ws`);
+  // Tablets often pretend to be computers; touch as the main input gives them away.
+  const touch = navigator.maxTouchPoints > 1 && matchMedia("(pointer: coarse)").matches;
   socket.onopen = () =>
-    socket.send(JSON.stringify({ type: "hello", device: deviceKey() }));
+    socket.send(JSON.stringify({ type: "hello", device: deviceKey(), touch }));
   socket.onmessage = async (event) => {
     const data = JSON.parse(event.data);
     // The code is shown only while waiting for approval.
