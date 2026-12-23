@@ -38,6 +38,7 @@ let peer;
 let live = false;
 let ended = false;
 let rejected = false;
+let disconnected = false;
 
 function render() {
   show(live && video.videoWidth > 0);
@@ -92,6 +93,9 @@ const handlers = new Map(Object.entries({
   rejected: () => {
     rejected = true;
   },
+  disconnected: () => {
+    disconnected = true;
+  },
   answer: (_, { sdp }) => peer.setRemoteDescription({ type: "answer", sdp }),
   state: (_, data) => {
     live = data.live;
@@ -128,6 +132,9 @@ function connect() {
     if (rejected) {
       message.textContent = t("Bilgisayar bu cihaza izin vermedi. Bilgisayarda engeli kaldır, sonra tekrar dene.", "The computer did not allow this device. Unblock it on the computer, then try again.");
       retry.hidden = false;
+    } else if (disconnected) {
+      message.textContent = t("Bağlantı bilgisayardan kesildi. Tekrar bağlanmak için bilgisayarda yeniden izin verilmesi gerekir.", "The computer disconnected this device. To connect again, it has to be allowed there again.");
+      retry.hidden = false;
     } else if (ended) {
       message.textContent = t("Oturum sona erdi.", "The session has ended.");
     } else {
@@ -140,6 +147,7 @@ function connect() {
 retry.onclick = () => {
   retry.hidden = true;
   rejected = false;
+  disconnected = false;
   message.textContent = t("Bağlanıyor…", "Connecting…");
   connect();
 };

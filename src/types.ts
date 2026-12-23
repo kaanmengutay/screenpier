@@ -26,7 +26,7 @@ export interface Device {
 export interface LogEntry {
   name: string;
   address: string;
-  kind: "connected" | "left" | "blocked";
+  kind: "connected" | "left" | "disconnected" | "blocked";
   /** Unix time, milliseconds. */
   at: number;
 }

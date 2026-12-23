@@ -43,7 +43,7 @@ Ekran görüntülerinde örnek içerik kullanıldı.
 4. İki ekrandaki kodu karşılaştır ve bilgisayarda **İzin ver**'e bas.
 5. Çubuğu açmak için görüntüye dokun: tam ekran, döndür, doldur ve dokunma kilidi. 5 saniye sonra yeniden gizlenir.
 
-Durdurmak için bir cihazın yanındaki **Kes**'e, herkes için **Paylaşımı durdur**'a bas.
+Durdurmak için bir cihazın yanındaki **Kes**'e, herkes için **Paylaşımı durdur**'a bas. Bağlantısı kesilen cihaz, sen yeniden izin vermeden hiçbir şey göremez.
 
 **Bağlanmıyor mu?** Önce şunlara bak:
 

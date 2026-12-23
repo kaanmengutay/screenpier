@@ -6,15 +6,16 @@ import type { Device, Panel, Session, Tab } from "../types";
 const clock = (at: number) =>
   new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
 
-const logText = (kind: "connected" | "left" | "blocked") =>
+const logText = (kind: Session["history"][number]["kind"]) =>
   ({
     connected: t("Bağlandı", "Connected"),
     left: t("Ayrıldı", "Left"),
+    disconnected: t("Bağlantı kesildi", "Disconnected"),
     blocked: t("Engellendi", "Blocked"),
   })[kind];
 
 interface Entry {
-  /** Colour of the dot: on, connected, left or blocked. */
+  /** Colour of the dot: on, connected, left, disconnected or blocked. */
   mark: string;
   name: string;
   address: string;
@@ -45,7 +46,7 @@ export function devicePanel(tab: Tab, session: Session) {
         ...device,
         mark: "on",
         detail: t("İzliyor", "Watching"),
-        button: deviceButton("deny", device, t("Kes", "Disconnect"), "cutoff"),
+        button: deviceButton("disconnect", device, t("Kes", "Disconnect"), "cutoff"),
       })),
     history: () =>
       session.history.map((entry) => ({

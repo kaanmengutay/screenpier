@@ -20,6 +20,8 @@ pub enum Decision {
     Pending,
     Approved,
     Denied,
+    /// Not listed: disconnected on the computer, or it left before a decision.
+    Gone,
 }
 
 struct Device {
@@ -49,7 +51,7 @@ pub struct DeviceInfo {
 pub struct Entry {
     pub name: &'static str,
     pub address: String,
-    /// "connected", "left" or "blocked".
+    /// "connected", "left", "disconnected" or "blocked".
     pub kind: &'static str,
     /// Unix time, milliseconds.
     pub at: u64,
@@ -123,7 +125,7 @@ impl Access {
         }
     }
 
-    /// Allows or denies; denying a connected device disconnects it.
+    /// Allows or blocks a device that waits for approval.
     pub fn decide(&self, id: u32, allow: bool) {
         if let Ok(mut devices) = self.devices.lock()
             && let Some(device) = devices.iter_mut().find(|d| d.id == id)
@@ -144,12 +146,25 @@ impl Access {
         self.changed.send_replace(());
     }
 
+    /// Ends an approved device's connections and forgets it. It is not blocked, but has to be
+    /// approved again if it retries.
+    pub fn disconnect(&self, id: u32) {
+        if let Ok(mut devices) = self.devices.lock()
+            && let Some(at) = devices
+                .iter()
+                .position(|d| d.id == id && d.decision == Decision::Approved)
+        {
+            self.record(&devices.remove(at), "disconnected");
+        }
+        self.changed.send_replace(());
+    }
+
     pub fn decision(&self, id: u32) -> Decision {
         self.devices
             .lock()
             .ok()
             .and_then(|devices| devices.iter().find(|d| d.id == id).map(|d| d.decision))
-            .unwrap_or(Decision::Denied)
+            .unwrap_or(Decision::Gone)
     }
 
     pub fn subscribe(&self) -> watch::Receiver<()> {
@@ -300,7 +315,25 @@ mod tests {
         assert_eq!(join(&access, "d"), None);
         access.leave(first);
         assert!(join(&access, "d").is_some());
-        assert_eq!(access.decision(first), Decision::Denied);
+        assert_eq!(access.decision(first), Decision::Gone);
+    }
+
+    #[test]
+    fn disconnected_device_is_asked_again_and_not_blocked() {
+        let access = Access::default();
+        let id = join(&access, "a").unwrap();
+        access.decide(id, true);
+        access.disconnect(id);
+        assert_eq!(access.decision(id), Decision::Gone);
+        assert!(access.connected().is_empty() && access.blocked().is_empty());
+        assert!(!access.quiet());
+
+        // It may retry before its old connection has closed.
+        let again = join(&access, "a").unwrap();
+        access.leave(id);
+        assert_eq!(access.decision(again), Decision::Pending);
+        let kinds: Vec<_> = access.history().iter().map(|e| e.kind).collect();
+        assert_eq!(kinds, ["disconnected", "connected"]);
     }
 
     #[test]

@@ -149,6 +149,12 @@ export async function decide(device: DeviceRef, allow: boolean) {
   );
 }
 
+export async function disconnect(device: DeviceRef) {
+  await invoke("disconnect_device", { ...device });
+  await refreshSessions();
+  toast(t("Bağlantı kesildi. Yeniden bağlanırsa sana sorulur.", "Disconnected. You are asked again if it reconnects."));
+}
+
 export async function unblock(device: DeviceRef) {
   await invoke("unblock_device", { ...device });
   await refreshSessions();

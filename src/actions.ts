@@ -9,7 +9,7 @@ import { fail, toast } from "./components/toast";
 import { $ } from "./dom";
 import { t, type Lang } from "./i18n";
 import { go, render } from "./render";
-import { closeTab, decide, newTab, repick, share, unblock } from "./sessions";
+import { closeTab, decide, disconnect, newTab, repick, share, unblock } from "./sessions";
 import {
   chooseLang,
   openSettings,
@@ -98,6 +98,7 @@ const actions: Record<string, (data: DOMStringMap) => unknown> = {
   },
   allow: (data) => decide(deviceRef(data), true),
   deny: (data) => decide(deviceRef(data), false),
+  disconnect: (data) => disconnect(deviceRef(data)),
   unblock: (data) => unblock(deviceRef(data)),
 
   // Settings

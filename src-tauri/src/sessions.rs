@@ -215,7 +215,21 @@ pub fn unblock_device(
     Ok(())
 }
 
-/// Allows or denies a device. Denying a connected device disconnects it.
+/// Disconnects a device without blocking it; it has to be approved again.
+#[tauri::command]
+pub fn disconnect_device(
+    session_id: u32,
+    device_id: u32,
+    sessions: State<'_, Sessions>,
+) -> Result<(), String> {
+    let running = sessions.running.lock().map_err(|e| e.to_string())?;
+    if let Some(session) = running.iter().find(|s| s.id == session_id) {
+        session.shared.access.disconnect(device_id);
+    }
+    Ok(())
+}
+
+/// Allows or blocks a device that waits for approval.
 #[tauri::command]
 pub fn decide_device(
     session_id: u32,

@@ -184,6 +184,10 @@ impl Connection {
                     let _ = send(socket, json!({ "type": "rejected" })).await;
                     return false;
                 }
+                Decision::Gone => {
+                    let _ = send(socket, json!({ "type": "disconnected" })).await;
+                    return false;
+                }
                 Decision::Pending => {}
             }
             tokio::select! {
@@ -238,10 +242,11 @@ impl Connection {
                     if changed.is_err() {
                         break;
                     }
-                    if self.shared.access.decision(self.device) == Decision::Approved {
-                        continue;
+                    match self.shared.access.decision(self.device) {
+                        Decision::Approved => continue,
+                        Decision::Gone => json!({ "type": "disconnected" }),
+                        _ => json!({ "type": "rejected" }),
                     }
-                    json!({ "type": "rejected" })
                 }
                 _ = pings.tick() => {
                     if !ping(socket, heard).await {
@@ -269,7 +274,9 @@ impl Connection {
                     }
                 }
             };
-            let last = reply["type"] == "ended" || reply["type"] == "rejected";
+            let last = ["ended", "rejected", "disconnected"]
+                .iter()
+                .any(|t| reply["type"] == *t);
             if send(socket, reply).await.is_err() || last {
                 break;
             }

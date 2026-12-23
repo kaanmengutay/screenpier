@@ -43,7 +43,7 @@ The screenshots use sample content.
 4. Compare the code on both screens and press **Allow** on the computer.
 5. Tap the picture to show the toolbar: full screen, rotate, fill and touch lock. It hides again after 5 seconds.
 
-To stop, press **Disconnect** next to a device, or **Stop sharing** for everyone.
+To stop, press **Disconnect** next to a device, or **Stop sharing** for everyone. A disconnected device has to be allowed again before it sees anything.
 
 **It does not connect?** Check these first:
 

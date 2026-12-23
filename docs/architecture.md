@@ -74,6 +74,7 @@ JSON over the WebSocket; `viewer/mod.rs` on one side, `viewer.js` on the other.
 | `state` | computer | `live`: whether the source is still open |
 | `bar` | computer | `style`: toolbar `a`, `b` or `c` |
 | `rejected` | computer | Denied or too many requests; the connection closes |
+| `disconnected` | computer | Disconnected there, not blocked; the connection closes |
 | `ended` | computer | The session is over; the connection closes |
 
 ## The window (`src`)

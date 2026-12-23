@@ -42,8 +42,9 @@ with a real iPhone and a real Android device: full screen and rotating differ.
    again does not ask the computer.
 2. The device is under **Blocked**. Choose **Unblock** and try again on the phone: the
    computer asks again.
-3. Disconnect a watching device. Its picture disappears and it counts as blocked.
-4. **History** lists connected, left and blocked, newest first.
+3. Disconnect a watching device. Its picture disappears, the phone leaves full screen and says
+   so. It is not under **Blocked**; **Try again** on the phone asks the computer again.
+4. **History** lists connected, left, disconnected and blocked, newest first.
 5. Let a request arrive while another tab is open: a bar at the bottom leads to it.
 6. Let three devices wait at once. A fourth is turned away.
 7. Press Enter right after the question appears. It must not allow.

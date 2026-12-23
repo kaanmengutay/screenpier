@@ -72,6 +72,7 @@ pub fn run() {
             sessions::list_sessions,
             sessions::session_preview,
             sessions::decide_device,
+            sessions::disconnect_device,
             sessions::unblock_device,
             tray::hide_window,
             sessions::get_settings,
