@@ -35,6 +35,7 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 | The phone page | `src-tauri/src/viewer/` |
 | Capturing, encoding | `src-tauri/src/capture/`, `src-tauri/src/video/` |
 | Who may watch | `src-tauri/src/access.rs` |
+| Installer and uninstaller | `src-tauri/installer/` |
 | Commands the window can call | `src-tauri/src/sessions.rs`, listed in `lib.rs` |
 
 ## Rules
@@ -75,6 +76,11 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
   the window is hidden.
 - After a change to capture, video or polling, compare CPU and memory with the table in
   the README.
+
+**Files on the computer**
+
+- Store files only in the app data folders. The uninstaller deletes those. Anything stored
+  elsewhere must be added to `installer/hooks.nsh` and to "Uninstalling" in the README.
 
 **Code**
 

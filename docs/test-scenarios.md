@@ -9,6 +9,7 @@ frame sizes). The steps below need the running app. Do the ones that match your 
 | Approval, server, phone page | B, C, D, E |
 | Window, styles | A, H, I |
 | Tray, window buttons | F, I |
+| Installer, files the app stores | J |
 
 You can use a second browser window on the computer as the phone. Before a release, test
 with a real iPhone and a real Android device: full screen and rotating differ.
@@ -104,3 +105,19 @@ and 600 pixels wide.
 3. Minimize, maximize and close work, also while a tip or question is open.
 4. Settings → **Show tips again**: the tips appear on the home page, when picking a
    source and at the QR code.
+
+## J. Installing and uninstalling
+
+Use a build with its own name and folders, so that your settings stay. Save this as
+`test.json` outside the repository and run `npm run tauri build -- --config test.json`:
+
+```json
+{ "productName": "ScreenPier Test", "identifier": "io.github.kaanmengutay.screenpier.test" }
+```
+
+1. Install, start, allow it in the firewall, then uninstall while it runs. The uninstaller
+   asks to close it, the box for settings is ticked, and it offers to remove the
+   firewall rule.
+2. Afterwards nothing in the README's "Uninstalling" table is left.
+3. Uninstall with the box cleared: the settings are still there after installing again.
+4. Install over an older version and choose to uninstall first: the box is not ticked.

@@ -27,11 +27,21 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis"],
     "publisher": "kaanmengutay",
     "resources": {
       "../LICENSE": "LICENSE.txt",
       "../src/fonts/OFL.txt": "OFL.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "installer/hooks.nsh",
+        "languages": ["English", "Turkish"],
+        "customLanguageFiles": {
+          "English": "installer/English.nsh",
+          "Turkish": "installer/Turkish.nsh"
+        }
+      }
     },
     "icon": [
       "icons/32x32.png",

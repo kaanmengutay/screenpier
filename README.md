@@ -64,6 +64,29 @@ The video is always encrypted by WebRTC. How the connection is set up depends on
 
 Either way, the computer asks you before a new device can watch. With secure mode off, that check does not stop someone who can sniff your network.
 
+## Uninstalling
+
+Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choose **Uninstall**. If ScreenPier is running, the uninstaller asks to close it, and it lists every file it deletes. This is all that ScreenPier puts on a computer:
+
+| What | Where | Removed |
+|---|---|---|
+| The program | `%LOCALAPPDATA%\ScreenPier` | always |
+| Shortcuts | desktop, Start menu | always |
+| Secure mode setting and its certificate with private key | `%APPDATA%\io.github.kaanmengutay.screenpier` | if **Also delete my settings…** is ticked, as it is at first |
+| Language, theme and other choices, browser cache | `%LOCALAPPDATA%\io.github.kaanmengutay.screenpier` | same |
+| Registry entries | `HKCU\Software\kaanmengutay\ScreenPier` | same |
+| Entry in the list of installed apps | registry | always |
+| Firewall rule, if you allowed one | Windows Firewall | if you answer **Yes**; needs administrator permission |
+
+These stay, because they are not part of ScreenPier:
+
+- WebView2, a Windows component that other apps use too.
+- A virtual display driver, if you installed one. Uninstall it separately.
+- Traces that Windows itself keeps about programs you ran.
+- On the phone: the toolbar choices and a random device key, in the browser's data for the computer's address. If you accepted the certificate or added the page to the home screen, remove those there.
+
+To uninstall without a window, run `"%LOCALAPPDATA%\ScreenPier\uninstall.exe" /S /DELETEAPPDATA`. Nobody can answer questions then, so a firewall rule stays.
+
 ## Building from source
 
 You need [Node.js](https://nodejs.org), [Rust](https://rustup.rs) and, on Windows, the Visual Studio C++ Build Tools with the Windows SDK.
