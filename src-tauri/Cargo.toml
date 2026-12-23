@@ -34,7 +34,7 @@ yuv = "0.8.23"
 bytes = "1.12.2"
 axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
-rcgen = "0.13"
+rcgen = "0.14"
 ring = "0.17"
 time = "0.3"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls"] }
