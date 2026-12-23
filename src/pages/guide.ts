@@ -5,7 +5,7 @@ import { t } from "../i18n";
 const turkish = `
   <section class="pad guide">
     <button class="btn quiet" data-act="guide">← Geri</button>
-    <h1>Telefonunu ikinci monitör yap</h1>
+    <h1>Başka bir cihazı ikinci monitör yap</h1>
     <p class="muted">Windows'un ekstra bir ekran olduğunu sanması gerekir. ScreenPier bunu kendisi yapmaz; aşağıdaki iki yoldan <strong>birini</strong> seç.</p>
     <div class="ways">
       <article>
@@ -33,16 +33,16 @@ const turkish = `
     <ol>
       <li><b>Win + P</b> tuşlarına bas, <b>Genişlet</b>'i seç.</li>
       <li>Aşağıdaki düğmeyle ekran listesine dön ve yeni monitörü paylaş.</li>
-      <li>QR kodu telefonunla okut, sonra pencereleri o ekrana sürükle.</li>
+      <li>QR kodu tabletin ya da telefonunla okut; bilgisayarda adresi tarayıcıda aç. Sonra pencereleri o ekrana sürükle.</li>
     </ol>
-    <p class="muted">İşin bitince sanal ekranı kapat ya da fişi çıkar; yoksa pencereler görmediğin ekranda açılabilir. Kaybolan bir pencereyi <b>Win + Shift + ok tuşu</b> ile geri getirebilirsin. Telefon yalnızca görüntü gösterir, dokunarak kontrol edilmez.</p>
+    <p class="muted">İşin bitince sanal ekranı kapat ya da fişi çıkar; yoksa pencereler görmediğin ekranda açılabilir. Kaybolan bir pencereyi <b>Win + Shift + ok tuşu</b> ile geri getirebilirsin. Diğer cihaz yalnızca görüntü gösterir, oradan bu bilgisayar kontrol edilmez.</p>
     <button class="btn main" data-act="guidedone">Ekran listesine dön</button>
   </section>`;
 
 const english = `
   <section class="pad guide">
     <button class="btn quiet" data-act="guide">← Back</button>
-    <h1>Turn your phone into a second monitor</h1>
+    <h1>Turn another device into a second monitor</h1>
     <p class="muted">Windows has to think there is an extra screen. ScreenPier does not do this itself; pick <strong>one</strong> of the two ways below.</p>
     <div class="ways">
       <article>
@@ -70,9 +70,9 @@ const english = `
     <ol>
       <li>Press <b>Win + P</b> and choose <b>Extend</b>.</li>
       <li>Use the button below to go back to the screen list and share the new monitor.</li>
-      <li>Scan the QR code with your phone, then drag windows onto that screen.</li>
+      <li>Scan the QR code with your tablet or phone, or open the address in a browser on another computer. Then drag windows onto that screen.</li>
     </ol>
-    <p class="muted">When you are done, turn off the virtual screen or unplug the plug; otherwise windows may open on a screen you cannot see. <b>Win + Shift + arrow key</b> brings a lost window back. The phone only shows the picture; touch control is not supported.</p>
+    <p class="muted">When you are done, turn off the virtual screen or unplug the plug; otherwise windows may open on a screen you cannot see. <b>Win + Shift + arrow key</b> brings a lost window back. The other device only shows the picture; it cannot control this computer.</p>
     <button class="btn main" data-act="guidedone">Back to the screen list</button>
   </section>`;
 

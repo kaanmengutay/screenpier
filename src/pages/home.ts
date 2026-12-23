@@ -42,7 +42,7 @@ const welcome = () => `
     <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
     <div>
       <h1>${t("Ekranını yanındaki cihaza taşı", "Put your screen on the device next to you")}</h1>
-      <p class="muted">${t("Bir ekran ya da uygulama seç, çıkan kodu telefonunla okut. Görüntü cihazın tarayıcısında açılır.", "Pick a screen or an app and scan the code with your phone. The picture opens in the device's browser.")}</p>
+      <p class="muted">${t("Bir ekran ya da uygulama seç, çıkan kodu tabletin ya da telefonunla okut. Boştaki bir bilgisayarda adresi tarayıcıda aç.", "Pick a screen or an app and scan the code with your tablet or phone. On a spare computer, open the address in a browser.")}</p>
       <button class="btn main lg" data-act="new">${icon("plus")}${t("Yeni oturum başlat", "Start a new session")}</button>
     </div>
     ${drawing}
