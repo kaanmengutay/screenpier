@@ -6,7 +6,7 @@ Tabletini, telefonunu veya boşta duran bilgisayarını ikinci ekrana çevir. Sc
 
 ![Ekranını paylaşan bir bilgisayar ve aynı görüntüyü gösteren tablet, dizüstü bilgisayar ve telefon](docs/images/tr/hero.png)
 
-> **Erken geliştirme aşamasında.** Ekran paylaşımı şu an yalnızca Windows'ta çalışıyor.
+> **Erken geliştirme aşamasında.** Ekran paylaşımı şu an yalnızca Windows'ta çalışıyor. Henüz indirilecek bir kurulum dosyası yok; ilk sürüme kadar [kaynak koddan derleyebilirsin](#kaynaktan-derleme).
 
 Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğini sorar. Özel ağlar için izin ver, yoksa diğer cihazlar bağlanamaz. Kurulum dosyalarında henüz Windows kod imzası yok, bu yüzden Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. Doğru dosyayı indirdiğinden nasıl emin olacağın [İndirilen dosyayı kontrol etme](#indirilen-dosyayı-kontrol-etme) bölümünde.
 

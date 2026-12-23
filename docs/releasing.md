@@ -26,5 +26,7 @@ unknown publisher.
 6. Create a GitHub release for the tag and add the three files from `release`: the
    installer, `latest.json` and `SHA256SUMS.txt`.
 
+After the very first release, remove "There is no installer to download yet" from both READMEs.
+
 As soon as the release is public and marked as the latest one, installed copies find it.
 A draft or pre-release is not found.

@@ -6,7 +6,7 @@ Turn a tablet, a phone or a spare computer into a second screen. ScreenPier show
 
 ![A computer sharing its screen, and the same picture on a tablet, a laptop and a phone](docs/images/hero.png)
 
-> **Early development.** Screen sharing currently works on Windows only.
+> **Early development.** Screen sharing currently works on Windows only. There is no installer to download yet; until the first release you can [build it from source](#building-from-source).
 
 The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or other devices cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher; [Checking a download](#checking-a-download) shows how to make sure you have the right file.
 
