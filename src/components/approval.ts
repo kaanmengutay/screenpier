@@ -1,13 +1,13 @@
 /**
- * Approval requests. A request opens on its own tab. Elsewhere, the tab title and
+ * Questions about devices: whether they may watch, or control. A question opens on its own tab. Elsewhere, the tab title and
  * the bar at the bottom point to it; the app switches tabs on its own only when
  * nobody is looking at it.
  */
 
 import { getCurrentWindow, UserAttentionType } from "@tauri-apps/api/window";
-import { $, esc } from "../dom";
+import { $, esc, icon } from "../dom";
 import { lang, t } from "../i18n";
-import { currentTab, pending, sessionOf, state } from "../state";
+import { controller, currentTab, pending, sessionOf, state } from "../state";
 import type { Device, Session } from "../types";
 
 /** A window focused more recently than this was not being looked at. */
@@ -15,7 +15,8 @@ const JUST_FOCUSED_MS = 2000;
 /** A click this soon after the card appears was meant for something else. */
 const ACCIDENTAL_CLICK_MS = 500;
 
-const requestKey = (session: Session, device: Device) => `${session.id}:${device.id}`;
+const requestKey = (session: Session, device: Device) =>
+  `${session.id}:${device.id}:${device.pending ? "watch" : "control"}`;
 
 /** Pending requests (`requestKey`) in the order they arrived. */
 let queue: string[] = [];
@@ -79,6 +80,27 @@ function cardHtml(session: Session, device: Device, waiting: number) {
     </div>`;
 }
 
+function controlCardHtml(session: Session, device: Device) {
+  const ids = `data-session="${session.id}" data-device="${device.id}"`;
+  const title = t(`${device.name} bu bilgisayarı kontrol etsin mi?`, `Let ${device.name} control this computer?`);
+  const warning = session.url.startsWith("https:")
+    ? ""
+    : `<p class="caution">${t("Ortak bir ağdaysan önce Ayarlar’dan güvenli modu aç.", "On a shared network, turn on secure mode in Settings first.")}</p>`;
+  return `
+    <div class="veil">
+      <div class="sheet" role="alertdialog" aria-label="${esc(title)}">
+        <span class="emblem">${icon("hand")}</span>
+        <h2>${esc(title)}</h2>
+        <p class="muted">${t("Bu ekranda tıklayabilir, sürükleyebilir ve kaydırabilir. İzin, bağlantı kopunca biter.", "It can click, drag and scroll on this screen. The permission ends when the connection does.")}</p>
+        ${warning}
+        <div class="choice">
+          <button class="btn quiet lg" data-act="control" data-step="stop" ${ids}>${t("Vazgeç", "Cancel")}</button>
+          <button class="btn main lg" data-act="control" data-step="allow" ${ids}>${t("Kontrole izin ver", "Allow control")}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
 /** Shows the card for this tab's first request. Returns whether there is one. */
 function renderCard() {
   const session = sessionOf(currentTab());
@@ -91,11 +113,13 @@ function renderCard() {
   const box = $("#ask");
   if ((box.dataset.request ?? "") !== shown) {
     box.dataset.request = shown;
-    box.innerHTML = session && device ? cardHtml(session, device, mine.length) : "";
+    if (!session || !device) box.innerHTML = "";
+    else if (device.pending) box.innerHTML = cardHtml(session, device, mine.length);
+    else box.innerHTML = controlCardHtml(session, device);
     if (device) {
       cardShownAt = performance.now();
       // Pressing Enter by mistake must not allow.
-      box.querySelector<HTMLButtonElement>("[data-act=deny]")!.focus();
+      box.querySelector<HTMLButtonElement>(".choice button")!.focus();
     }
   }
   return !!device;
@@ -112,7 +136,9 @@ function barHtml() {
   const text =
     queue.length > 1
       ? t(`${queue.length} cihaz izin bekliyor`, `${queue.length} devices are waiting for approval`)
-      : t(`${device.name} bağlanmak istiyor`, `${device.name} wants to connect`);
+      : device.pending
+        ? t(`${device.name} bağlanmak istiyor`, `${device.name} wants to connect`)
+        : t(`${device.name} kontrol etmek istiyor`, `${device.name} wants to control`);
   return `
     <div class="askbar">
       <span class="dot ask"></span>
@@ -121,8 +147,21 @@ function barHtml() {
     </div>`;
 }
 
+/** Bar at the bottom while a device of another tab controls the computer. */
+function controlledHtml() {
+  const session = state.sessions.find((session) => controller(session));
+  const device = session && controller(session);
+  if (!device || session === sessionOf(currentTab())) return "";
+  return `
+    <div class="askbar">
+      ${icon("hand")}
+      <span class="cut">${esc(t(`${device.name} kontrol ediyor`, `${device.name} is in control`))}</span>
+      <button class="btn main" data-act="control" data-step="stop" data-session="${session.id}" data-device="${device.id}">${t("Kapat", "Stop")}</button>
+    </div>`;
+}
+
 export function renderApproval() {
-  const html = renderCard() ? "" : barHtml();
+  const html = renderCard() ? "" : barHtml() || controlledHtml();
   const bar = $("#askbar");
   if (bar.dataset.html !== html) bar.innerHTML = bar.dataset.html = html;
 }

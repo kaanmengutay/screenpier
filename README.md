@@ -19,6 +19,8 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 - Works on tablets, phones, laptops and desktop computers, several at once
 - Join by scanning a QR code, or by opening the address in a browser
 - Toolbar on the watching device for full screen, rotate, fill and touch lock, in three styles
+- Zoom up to 400% with two fingers, with a small map that shows where you are
+- Control a shared monitor by touch, if you allow it: tap, right-click, drag and scroll
 - Every new device must be approved on the computer before it can watch
 - Connection history, and blocking or unblocking devices per session
 - Low-latency video over WebRTC, encoded with hardware H.264 at 30 or 60 fps
@@ -44,8 +46,28 @@ The screenshots use sample content.
 3. On the other device, scan the QR code or open the address in a browser.
 4. Compare the code on both screens and press **Allow** on the computer.
 5. Tap the picture to show the toolbar: full screen, rotate, fill and touch lock. It hides again after 5 seconds.
+6. Spread two fingers to zoom in, up to 400%, and drag to move around. On a computer, use the mouse wheel. The small map goes away after 5 seconds; the zoom stays.
 
-To stop, press **Disconnect** next to a device, or **Stop sharing** for everyone. A disconnected device has to be allowed again before it sees anything.
+### Controlling the computer by touch
+
+This is off until you allow it, for one device at a time. It works when you share a whole monitor, not a single window.
+
+1. Press **Control** in the toolbar of the other device, or the hand next to the device on the computer.
+2. Press **Allow control** on the computer.
+
+| On the other device | On the computer |
+|---|---|
+| Tap | Click |
+| Hold | Right-click |
+| Drag with one finger | Drag |
+| Move two fingers the same way | Scroll |
+| Spread or pinch two fingers | Nothing; it only zooms the picture |
+
+A mouse works too, if the other device has one. Typing is not possible yet. While control is on, a small handle at the edge opens the toolbar; hold it to move it to a corner or the middle of a side.
+
+ScreenPier shows who is in control, with a button to stop it. Control also ends when the connection does, and then has to be allowed again. Programs that run as administrator, and the Windows permission screen, do not react to the other device.
+
+To stop sharing, press **Disconnect** next to a device, or **Stop sharing** for everyone. A disconnected device has to be allowed again before it sees anything.
 
 **It does not connect?** Check these first:
 
@@ -107,7 +129,7 @@ ScreenPier shares monitors that Windows already has. To get an extra one, use **
 - **Virtual display driver:** install [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), a separate open-source project (MIT). Installing it needs administrator permission.
 - **Dummy plug:** a small HDMI or DisplayPort adapter that makes Windows think a monitor is connected. No software needed.
 
-Then press **Win + P** and choose **Extend**. In the Windows display settings, set the new monitor to **1920×1080** and **60 Hz**; ScreenPier sends at most 1080p at 60 fps, so higher values only give your computer more work. Share the new monitor in ScreenPier and drag windows onto it. The other device only shows the picture; it cannot control the computer by touch, mouse or keyboard.
+Then press **Win + P** and choose **Extend**. In the Windows display settings, set the new monitor to **1920×1080** and **60 Hz**; ScreenPier sends at most 1080p at 60 fps, so higher values only give your computer more work. Share the new monitor in ScreenPier and drag windows onto it. To use the new monitor by touch, see [Controlling the computer by touch](#controlling-the-computer-by-touch).
 
 ## Security
 
@@ -117,6 +139,8 @@ The video is always encrypted by WebRTC. How the connection is set up depends on
 - **On:** only HTTPS is accepted. ScreenPier creates its own certificate, so the other device shows a warning the first time you connect. This protects against eavesdropping. It protects against an active attacker only if you compare the certificate fingerprint shown in Settings before accepting the warning.
 
 Either way, the computer asks you before a new device can watch. With secure mode off, that check does not stop someone who can sniff your network.
+
+A device needs a second permission to control the computer. It belongs to that one connection, so copying what the device sends is not enough to get it. But with secure mode off, someone on the same network who can change the traffic could send clicks through a connection that is in control. **Turn on secure mode before you allow control on a network you share with others.** Whoever is in control can do almost anything you can do with the mouse.
 
 ## Transparency
 
@@ -136,7 +160,8 @@ The window is drawn by Microsoft Edge WebView2, a Windows component. If it is mi
 **What it can and cannot do**
 
 - It captures only the monitor or window you pick, and encodes video only while an approved device is watching. The window also shows you small previews of what can be shared; they stay on the computer.
-- It does not record, save pictures to disk, capture sound, or let the other device control the computer.
+- It does not record, save pictures to disk, or capture sound.
+- Another device can move the mouse and click only after you allow it, one device at a time, and only while it stays connected. ScreenPier shows this the whole time, and you can stop it with one click.
 - It runs without administrator rights. Only removing its firewall rule asks for them.
 - It does not start with Windows.
 - Connection history is kept in memory and is gone when the session ends.
@@ -189,7 +214,7 @@ These stay, because they are not part of ScreenPier:
 - WebView2, a Windows component that other apps use too.
 - A virtual display driver, if you installed one. Uninstall it separately.
 - Traces that Windows itself keeps about programs you ran.
-- On the watching device: the toolbar choices and a random device key, in the browser's data for the computer's address. If you accepted the certificate or added the page to the home screen, remove those there.
+- On the watching device: the toolbar choices and a random device key, in the browser's data for the computer's address. The place of the toolbar handle is kept only for the session, in that browser tab: it is deleted when the session ends or the tab is closed, and a new session does not use an old one. The zoom level is not stored. If you accepted the certificate or added the page to the home screen, remove those there.
 
 To uninstall without a window, run `"%LOCALAPPDATA%\ScreenPier\uninstall.exe" /S /DELETEAPPDATA`. Nobody can answer questions then, so a firewall rule stays.
 

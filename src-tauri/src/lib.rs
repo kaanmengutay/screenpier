@@ -1,6 +1,7 @@
 mod access;
 mod capture;
 mod i18n;
+mod input;
 mod peer;
 mod preview;
 mod server;
@@ -74,6 +75,7 @@ pub fn run() {
             sessions::decide_device,
             sessions::disconnect_device,
             sessions::unblock_device,
+            sessions::control_device,
             tray::hide_window,
             sessions::get_settings,
             sessions::set_secure,

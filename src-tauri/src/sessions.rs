@@ -4,12 +4,13 @@
 use crate::access::{DeviceInfo, Entry};
 use crate::capture::{self, Frames, Source};
 use crate::i18n::tr;
+use crate::input::Screen;
 use crate::preview;
 use crate::server::{Registry, Server, Shared};
 use crate::video::{Encoder, Hub};
 use qrcode::QrCode;
 use qrcode::render::svg;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -67,6 +68,8 @@ pub struct SessionInfo {
     frames: u32,
     /// `false` once the source is closed.
     live: bool,
+    /// Devices can be allowed to control this source.
+    controllable: bool,
 }
 
 fn info(session: &Running) -> SessionInfo {
@@ -81,6 +84,7 @@ fn info(session: &Running) -> SessionInfo {
         history: session.shared.access.history(),
         frames: session.frames.take_count(),
         live: *session.shared.hub.live.borrow(),
+        controllable: session.shared.screen.is_some(),
     }
 }
 
@@ -126,6 +130,7 @@ pub async fn create_session(
     let shared = Shared {
         hub,
         access: Arc::default(),
+        screen: Screen::of(&source_id),
     };
     sessions
         .registry
@@ -240,6 +245,45 @@ pub fn decide_device(
     let running = sessions.running.lock().map_err(|e| e.to_string())?;
     if let Some(session) = running.iter().find(|s| s.id == session_id) {
         session.shared.access.decide(device_id, allow);
+    }
+    Ok(())
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ControlStep {
+    /// Show the question, as if the device had asked.
+    Ask,
+    Allow,
+    /// Refuse, or take the control back.
+    Stop,
+}
+
+/// Lets a device control the computer, or stops it. Only one device at a time, in all sessions.
+#[tauri::command]
+pub fn control_device(
+    session_id: u32,
+    device_id: u32,
+    step: ControlStep,
+    sessions: State<'_, Sessions>,
+) -> Result<(), String> {
+    let running = sessions.running.lock().map_err(|e| e.to_string())?;
+    let Some(session) = running
+        .iter()
+        .find(|s| s.id == session_id && s.shared.screen.is_some())
+    else {
+        return Ok(());
+    };
+    let access = &session.shared.access;
+    match step {
+        ControlStep::Ask => access.offer_control(device_id),
+        ControlStep::Allow => {
+            for other in running.iter().filter(|s| s.id != session_id) {
+                other.shared.access.take_control_back();
+            }
+            access.allow_control(device_id);
+        }
+        ControlStep::Stop => access.stop_control(device_id),
     }
     Ok(())
 }

@@ -16,6 +16,10 @@
   --action-hover: #e4e4e7;
   --on-action: #09090b;
   --beam: #5b8cff;
+  /* Behind white text. */
+  --beam-solid: #2f66e0;
+  --caution: #f5b912;
+  --caution-soft: rgb(245 185 18 / .13);
   --beam-soft: rgb(91 140 255 / .14);
   --live: #3ddc97;
   --stop: #ff7a70;
@@ -46,6 +50,9 @@
   --action-hover: #3f3f46;
   --on-action: #fafafa;
   --beam: #2f66e0;
+  --beam-solid: #2f66e0;
+  --caution: #7a5600;
+  --caution-soft: rgb(245 185 18 / .2);
   --beam-soft: rgb(47 102 224 / .14);
   --live: #0f8a5b;
   --stop: #c4342b;

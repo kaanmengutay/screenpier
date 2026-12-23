@@ -4,6 +4,7 @@
 use crate::i18n::tr;
 use serde::Serialize;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::watch;
 
@@ -40,6 +41,23 @@ pub struct Model {
     pub name: &'static str,
 }
 
+/// Whether a device controls the computer with touch or its mouse.
+#[derive(Clone, Copy, PartialEq, Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Control {
+    Off,
+    /// The computer shows the question.
+    Asking,
+    On,
+}
+
+/// One live connection of an approved device.
+struct Link {
+    id: u64,
+    device: u32,
+    control: Control,
+}
+
 struct Device {
     id: u32,
     /// Random key stored by the browser.
@@ -61,6 +79,7 @@ pub struct DeviceInfo {
     pub address: String,
     pub code: String,
     pub pending: bool,
+    pub control: Control,
 }
 
 /// One line of the connection history.
@@ -78,6 +97,10 @@ pub struct Entry {
 pub struct Access {
     history: Mutex<Vec<Entry>>,
     devices: Mutex<Vec<Device>>,
+    /// Permission to control belongs to a connection, not to the device: it ends with the
+    /// connection, and another one that shows the same key does not get it.
+    links: Mutex<Vec<Link>>,
+    next_link: AtomicU64,
     next_id: Mutex<u32>,
     last_denied: Mutex<Option<Instant>>,
     /// Connections are notified when a decision changes.
@@ -89,6 +112,8 @@ impl Default for Access {
         Self {
             history: Mutex::default(),
             devices: Mutex::default(),
+            links: Mutex::default(),
+            next_link: AtomicU64::new(1),
             next_id: Mutex::new(1),
             last_denied: Mutex::default(),
             changed: watch::Sender::new(()),
@@ -161,6 +186,9 @@ impl Access {
                 self.record(device, if allow { "connected" } else { "blocked" });
             }
         }
+        if !allow {
+            self.set_control(id, Control::Off);
+        }
         self.changed.send_replace(());
     }
 
@@ -174,6 +202,7 @@ impl Access {
         {
             self.record(&devices.remove(at), "disconnected");
         }
+        self.set_control(id, Control::Off);
         self.changed.send_replace(());
     }
 
@@ -196,6 +225,131 @@ impl Access {
         }
         if let Ok(mut last) = self.last_denied.lock() {
             *last = None;
+        }
+    }
+
+    /// An approved device starts watching. The result stands for this connection.
+    pub fn open_link(&self, device: u32) -> u64 {
+        let id = self.next_link.fetch_add(1, Ordering::Relaxed);
+        if let Ok(mut links) = self.links.lock() {
+            links.push(Link {
+                id,
+                device,
+                control: Control::Off,
+            });
+        }
+        id
+    }
+
+    pub fn close_link(&self, link: u64) {
+        if let Ok(mut links) = self.links.lock() {
+            links.retain(|l| l.id != link);
+        }
+    }
+
+    pub fn control(&self, link: u64) -> Control {
+        self.links
+            .lock()
+            .ok()
+            .and_then(|links| links.iter().find(|l| l.id == link).map(|l| l.control))
+            .unwrap_or(Control::Off)
+    }
+
+    /// The device asks for control. Returns whether this is a new question.
+    pub fn ask_control(&self, link: u64) -> bool {
+        self.change_link(link, Control::Off, Control::Asking)
+    }
+
+    /// The device gives the control back, or no longer wants it.
+    pub fn leave_control(&self, link: u64) {
+        self.change_link(link, self.control(link), Control::Off);
+    }
+
+    fn change_link(&self, link: u64, from: Control, to: Control) -> bool {
+        let found = self.links.lock().is_ok_and(|mut links| {
+            let link = links.iter_mut().find(|l| l.id == link && l.control == from);
+            link.map(|l| l.control = to).is_some()
+        });
+        self.changed.send_replace(());
+        found
+    }
+
+    /// Asks the question for a device picked on the computer.
+    pub fn offer_control(&self, device: u32) {
+        if let Ok(mut links) = self.links.lock()
+            && !links
+                .iter()
+                .any(|l| l.device == device && l.control != Control::Off)
+            && let Some(newest) = links.iter_mut().rfind(|l| l.device == device)
+        {
+            newest.control = Control::Asking;
+        }
+        self.changed.send_replace(());
+    }
+
+    /// Allows the connection that the question was about, and stops any other.
+    pub fn allow_control(&self, device: u32) {
+        if let Ok(mut links) = self.links.lock()
+            && let Some(asked) = links
+                .iter()
+                .find(|l| l.device == device && l.control == Control::Asking)
+                .map(|l| l.id)
+        {
+            for link in links.iter_mut() {
+                if link.id == asked {
+                    link.control = Control::On;
+                } else if link.device == device || link.control == Control::On {
+                    link.control = Control::Off;
+                }
+            }
+        }
+        self.changed.send_replace(());
+    }
+
+    /// Refuses a question, or ends the control.
+    pub fn stop_control(&self, device: u32) {
+        if self.control_of(device) == Control::Asking
+            && let Ok(mut last) = self.last_denied.lock()
+        {
+            *last = Some(Instant::now());
+        }
+        self.set_control(device, Control::Off);
+        self.changed.send_replace(());
+    }
+
+    /// Another session's device gets the control.
+    pub fn take_control_back(&self) {
+        if let Ok(mut links) = self.links.lock() {
+            for link in links.iter_mut().filter(|l| l.control == Control::On) {
+                link.control = Control::Off;
+            }
+        }
+        self.changed.send_replace(());
+    }
+
+    fn set_control(&self, device: u32, control: Control) {
+        if let Ok(mut links) = self.links.lock() {
+            for link in links.iter_mut().filter(|l| l.device == device) {
+                link.control = control;
+            }
+        }
+    }
+
+    fn control_of(&self, device: u32) -> Control {
+        let Ok(links) = self.links.lock() else {
+            return Control::Off;
+        };
+        let has = |control| {
+            links
+                .iter()
+                .any(|l| l.device == device && l.control == control)
+        };
+        if has(Control::Asking) {
+            Control::Asking
+        } else if has(Control::On) {
+            Control::On
+        } else {
+            Control::Off
         }
     }
 
@@ -254,6 +408,7 @@ impl Access {
                 address: d.address.clone(),
                 code: d.code.clone(),
                 pending: d.decision == Decision::Pending,
+                control: self.control_of(d.id),
             })
             .collect()
     }
@@ -375,6 +530,58 @@ mod tests {
         assert_eq!(access.decision(again), Decision::Pending);
         let kinds: Vec<_> = access.history().iter().map(|e| e.kind).collect();
         assert_eq!(kinds, ["disconnected", "connected"]);
+    }
+
+    #[test]
+    fn control_needs_permission_and_ends_with_the_connection() {
+        let access = Access::default();
+        let id = join(&access, "a").unwrap();
+        access.decide(id, true);
+        let link = access.open_link(id);
+        assert_eq!(access.control(link), Control::Off);
+        // Nothing was asked, so there is nothing to allow.
+        access.allow_control(id);
+        assert_eq!(access.control(link), Control::Off);
+
+        assert!(access.ask_control(link));
+        assert!(!access.ask_control(link));
+        assert_eq!(access.connected()[0].control, Control::Asking);
+        access.allow_control(id);
+        assert_eq!(access.control(link), Control::On);
+
+        // The same device, or one that copied its key, connects again.
+        let copy = access.open_link(id);
+        assert_eq!(access.control(copy), Control::Off);
+        access.close_link(link);
+        assert_eq!(access.control(link), Control::Off);
+        assert_eq!(access.connected()[0].control, Control::Off);
+    }
+
+    #[test]
+    fn one_device_controls_at_a_time() {
+        let access = Access::default();
+        let mut links = Vec::new();
+        for key in ["a", "b"] {
+            let id = join(&access, key).unwrap();
+            access.decide(id, true);
+            let link = access.open_link(id);
+            access.offer_control(id);
+            access.allow_control(id);
+            links.push((id, link));
+        }
+        let [(first, first_link), (second, second_link)] = links[..] else {
+            unreachable!()
+        };
+        assert_eq!(access.control(first_link), Control::Off);
+        assert_eq!(access.control(second_link), Control::On);
+
+        // Refusing one does not touch the other.
+        access.ask_control(first_link);
+        access.stop_control(first);
+        assert_eq!(access.control(first_link), Control::Off);
+        assert_eq!(access.control(second_link), Control::On);
+        access.disconnect(second);
+        assert_eq!(access.control(second_link), Control::Off);
     }
 
     #[test]

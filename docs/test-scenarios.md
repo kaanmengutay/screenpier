@@ -6,7 +6,8 @@ frame sizes). The steps below need the running app. Do the ones that match your 
 | Changed | Run |
 |---|---|
 | Capture, video, WebRTC | A, B, F, G, and the `--ignored` tests |
-| Approval, server, phone page | B, C, D, E |
+| Approval, server, phone page | B, C, D, E, L |
+| Touch control, `input/` | L |
 | Window, styles | A, H, I |
 | Tray, window buttons | F, I |
 | Installer, files the app stores | J |
@@ -68,6 +69,11 @@ once.
 3. **Lock**: taps no longer open the toolbar. Unlock by holding (pill), swiping up
    (edge) or tapping (top strip).
 4. End the share in full screen. The phone leaves full screen and shows a message.
+5. Spread two fingers: the picture grows around them, up to 400%. The level and the map
+   appear, and go away 5 seconds after the last movement; the zoom stays.
+6. Move the picture with one finger, the map, its slider and its buttons. None of them
+   opens the toolbar. Repeat with **Rotate** and **Fill**.
+7. While locked, two fingers do not zoom.
 
 ## F. Background
 
@@ -140,3 +146,22 @@ in `tauri.conf.json`. Install the older version and serve `latest.json` for the 
 5. Without a connection, **Check now** says that it could not check. At the start, nothing
    is said.
 6. With automatic checks off, the server gets no request at the start.
+
+## L. Touch control
+
+Share a monitor and watch from a device with a touch screen.
+
+1. **Control** on the device: the computer asks. Cancel, and the device says so. The hand
+   next to the device opens the same question. With secure mode off it warns.
+2. Allow. The address bar shows who is in control; on other tabs a bar at the bottom does.
+3. Tap, double tap, hold, drag a window, scroll with two fingers, zoom with two fingers.
+   Clicks land where the finger was, also when zoomed, filled and rotated.
+4. Put a finger down, drag and press **Stop** on the computer: the button is let go, and
+   nothing more is clicked. The picture stays.
+5. Reload the page, or turn the network off and on: control is off. After losing the network
+   during a drag, the button is let go within a few seconds.
+6. Allow a second device: the first one loses control.
+7. The handle at the right side opens the toolbar. Hold it: it lifts, and the corners and the
+   middles of the sides are marked. Let go: it sits at the nearest one, also after reloading.
+   In a new session it is at the right side again. Without control there is no handle.
+8. Share a window: neither the device nor the computer offers control.

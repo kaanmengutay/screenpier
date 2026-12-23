@@ -14,6 +14,9 @@ export interface Source {
 /** What a device says it is; only a hint. `access::Form` in Rust. */
 export type Form = "phone" | "tablet" | "computer" | "unknown";
 
+/** Whether a device controls the computer: `access::Control` in Rust. */
+export type Control = "off" | "asking" | "on";
+
 /** A watching device: `access::DeviceInfo` in Rust. */
 export interface Device {
   id: number;
@@ -24,6 +27,7 @@ export interface Device {
   code: string;
   /** Still waiting for approval. */
   pending: boolean;
+  control: Control;
 }
 
 /** One line of the connection history: `access::Entry` in Rust. */
@@ -50,6 +54,8 @@ export interface Session {
   frames: number;
   /** `false` once the shared source is closed. */
   live: boolean;
+  /** Devices can be allowed to control this source. */
+  controllable: boolean;
 }
 
 /** `sessions::Settings` in Rust. */

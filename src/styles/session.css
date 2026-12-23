@@ -91,6 +91,10 @@
   font-size: 12px;
 }
 .entry button.cutoff { color: var(--stop); }
+.entry button.hand { width: 32px; padding: 0; display: grid; place-items: center; color: var(--muted); }
+.entry button.hand:hover { color: var(--text); }
+.entry button.hand[aria-pressed="true"] { background: var(--beam-solid); color: #fff; }
+.entry.controls small { color: var(--beam); font-weight: 600; }
 .kind {
   position: relative;
   flex: none;

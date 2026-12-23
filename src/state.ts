@@ -68,8 +68,10 @@ export const watchingCount = () =>
   state.sessions
     .filter((session) => session.live)
     .reduce((sum, session) => sum + watching(session).length, 0);
-/** Devices waiting for approval. */
+/** Devices waiting for an answer: whether they may watch, or control. */
 export const pending = (session: Session): Device[] =>
-  session.devices.filter((device) => device.pending);
+  session.devices.filter((device) => device.pending || device.control === "asking");
+export const controller = (session: Session) =>
+  session.devices.find((device) => device.control === "on");
 
 export const isMonitor = (sourceId: string) => sourceId.startsWith("monitor:");

@@ -155,6 +155,13 @@ export async function disconnect(device: DeviceRef) {
   toast(t("Bağlantı kesildi. Yeniden bağlanırsa sana sorulur.", "Disconnected. You are asked again if it reconnects."));
 }
 
+/** Shows the question, allows a device to control the computer, or stops it. */
+export async function control(device: DeviceRef, step: string) {
+  if (step === "allow" && tooSoonToDecide()) return;
+  await invoke("control_device", { ...device, step });
+  await refreshSessions();
+}
+
 export async function unblock(device: DeviceRef) {
   await invoke("unblock_device", { ...device });
   await refreshSessions();

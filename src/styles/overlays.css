@@ -53,6 +53,18 @@
 /* Approval card and confirmation */
 #ask .veil, #confirm .veil { z-index: 9; animation: fade .18s ease-out; }
 #ask .sheet, #confirm .sheet { animation: pop .18s cubic-bezier(.2,.7,.2,1); }
+.emblem {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+  border-radius: 14px;
+  background: var(--beam-soft);
+  color: var(--beam);
+}
+.emblem .ic { width: 26px; height: 26px; }
+.caution { padding: 10px 12px; border-radius: 9px; background: var(--caution-soft); color: var(--caution); font-size: 13px; }
 .code { font: 500 40px/1 var(--mono); letter-spacing: 8px; }
 .choice { display: flex; justify-content: center; gap: 10px; }
 

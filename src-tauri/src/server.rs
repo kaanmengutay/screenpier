@@ -7,6 +7,7 @@
 
 use crate::access::Access;
 use crate::i18n::tr;
+use crate::input::Screen;
 use crate::tls;
 use crate::video::Hub;
 use crate::viewer;
@@ -51,6 +52,8 @@ pub fn for_phone(
 pub struct Shared {
     pub hub: Hub,
     pub access: Arc<Access>,
+    /// What an allowed device controls. `None`: the source cannot be controlled.
+    pub screen: Option<Screen>,
 }
 
 /// Called when a new device is waiting for approval.

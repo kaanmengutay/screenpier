@@ -61,7 +61,6 @@ video {
   transform-origin: top left;
   transform: rotate(90deg);
 }
-#stage.fill video { object-fit: cover; }
 #stage button {
   font: 600 11px system-ui, sans-serif;
   color: inherit;
@@ -83,9 +82,12 @@ video {
   stroke-linejoin: round;
 }
 /* The toolbar has three styles; `data-bar` on #stage says which. */
-#bar, #info, #unlock, #line { position: absolute; transition: opacity 0.2s, visibility 0.2s; }
+#bar, #info, #unlock, #line, #map, #percent, #handle { position: absolute; transition: opacity 0.2s, visibility 0.2s; }
 #stage:not(.open) :is(#bar, #info), #stage:not(.peek) #unlock { opacity: 0; visibility: hidden; }
 #bar {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 8px);
   display: flex;
   gap: 4px;
   padding: 6px;
@@ -100,6 +102,7 @@ video {
   justify-content: center;
   gap: 3px;
   width: 66px;
+  white-space: nowrap;
   height: 52px;
   border-radius: 12px;
 }
@@ -128,8 +131,8 @@ video {
   top: 50%;
   translate: 0 -50%;
 }
-/* So that four buttons fit on top of each other in landscape. */
-[data-bar="b"].side #bar button { width: 56px; height: min(62px, 20vh); }
+/* So that five buttons fit on top of each other in landscape. */
+[data-bar="b"].side #bar button { flex: none; width: 60px; height: min(62px, 16vh); }
 /* C: info and buttons at the top. */
 [data-bar="c"] #bar {
   top: 0;
@@ -161,7 +164,7 @@ video {
   bottom: auto;
 }
 #line { display: none; border-radius: 2px; background: rgb(255 255 255 / 0.35); pointer-events: none; }
-[data-bar="b"]:not(.open, .locked) #line {
+[data-bar="b"]:not(.open, .locked, .controls) #line {
   display: block;
   left: 50%;
   translate: -50% 0;
@@ -169,7 +172,7 @@ video {
   width: 44px;
   height: 3px;
 }
-[data-bar="b"].side:not(.open, .locked) #line {
+[data-bar="b"].side:not(.open, .locked, .controls) #line {
   left: auto;
   right: 4px;
   bottom: auto;
@@ -260,3 +263,130 @@ video {
 #note p { color: #8b91a3; }
 #stage #note button { border-radius: 10px; font-size: 14px; background: #24242a; }
 #stage #note #yes { background: #fafafa; color: #09090b; }
+/* Opens the toolbar. Sits at one of eight spots: the corners and the middles of the sides. */
+#handle { --long: 64px; --short: 44px; display: flex; align-items: center; }
+.spot { --long: 58px; --short: 26px; position: absolute; visibility: hidden; }
+#handle, .spot { box-sizing: border-box; width: var(--short); height: var(--long); }
+#handle span, .spot { border-radius: 12px 0 0 12px; }
+#handle span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 58px;
+  background: rgb(19 19 22 / 0.75);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+#stage #handle svg { width: 16px; height: 16px; color: #7ea4ff; }
+.spot { border: 1px dashed rgb(255 255 255 / 0.6); background: rgb(91 140 255 / 0.2); }
+.carrying .spot { visibility: visible; }
+#stage:is(:not(.controls), .open, .locked) #handle { opacity: 0; visibility: hidden; }
+[data-spot^="t"] { top: calc(20px + env(safe-area-inset-top)); }
+[data-spot^="m"] { top: calc(50% - var(--long) / 2); }
+[data-spot^="b"] { bottom: calc(20px + env(safe-area-inset-bottom)); }
+[data-spot$="r"] { right: env(safe-area-inset-right); justify-content: flex-end; }
+[data-spot$="l"] { left: env(safe-area-inset-left); }
+#handle[data-spot$="l"] span, .spot[data-spot$="l"] { border-radius: 0 12px 12px 0; }
+/* At the top and the bottom it lies on its side. */
+#stage [data-spot$="c"] {
+  left: calc(50% - var(--long) / 2);
+  width: var(--long);
+  height: var(--short);
+  justify-content: center;
+}
+#handle[data-spot$="c"] span { width: 58px; height: 26px; }
+#stage [data-spot="tc"] { top: env(safe-area-inset-top); align-items: flex-start; }
+#stage [data-spot="bc"] { bottom: env(safe-area-inset-bottom); align-items: flex-end; }
+#handle[data-spot="tc"] span, .spot[data-spot="tc"] { border-radius: 0 0 12px 12px; }
+#handle[data-spot="bc"] span, .spot[data-spot="bc"] { border-radius: 12px 12px 0 0; }
+#stage.carrying #handle { right: auto; bottom: auto; justify-content: center; align-items: center; z-index: 1; }
+.carrying #handle[data-spot] span { border-radius: 14px; background: #1d2b52; box-shadow: 0 0 0 1px #5b8cff, 0 8px 24px rgb(0 0 0 / 0.5); scale: 1.15; }
+:is(.asking, .controls) #control { color: #7ea4ff; }
+/* Short message at the top, about controlling the computer. */
+#tell {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgb(19 19 22 / 0.95);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+#stage:not(.telling) #tell { opacity: 0; visibility: hidden; }
+/* Where a tap clicked. */
+#ring {
+  position: absolute;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: -22px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(91 140 255 / 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Zoom level and map, shown while zooming. */
+#stage:not(.zooming) :is(#map, #percent), .carrying :is(#map, #percent) { opacity: 0; visibility: hidden; }
+#percent {
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: rgb(19 19 22 / 0.92);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#map {
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: 188px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(19 19 22 / 0.92);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+/* Make room for the handle. */
+.controls:is([data-handle="br"], [data-handle="mr"]) #map { right: calc(38px + env(safe-area-inset-right)); }
+.controls[data-handle="bc"] #map { bottom: calc(38px + env(safe-area-inset-bottom)); }
+.controls[data-handle="tl"] #percent { left: calc(38px + env(safe-area-inset-left)); }
+#mini { position: relative; margin: 0 auto; border-radius: 6px; overflow: hidden; }
+#mini canvas { display: block; width: 100%; height: 100%; }
+#frame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #5b8cff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 200px rgb(0 0 0 / 0.4);
+}
+#zoom { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+#zoom button { display: grid; place-items: center; border-radius: 10px; background: #2a2a30; }
+#zoom button:active { background: rgb(91 140 255 / 0.35); }
+#track { position: relative; flex: 1; height: 44px; }
+#track::before {
+  content: "";
+  position: absolute;
+  inset: 20px 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #5b8cff var(--at, 0%), #45454d 0);
+}
+#track i {
+  position: absolute;
+  top: 15px;
+  left: var(--at, 0%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #fafafa;
+}

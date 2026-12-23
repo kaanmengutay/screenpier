@@ -1,10 +1,11 @@
 //! What a phone or tablet gets: the viewer page, and the WebSocket behind it.
 //!
-//! The WebSocket only carries approval, connection setup and stream state; the
-//! picture goes over WebRTC (see `peer`). Messages are JSON with a `type`; the
+//! The WebSocket only carries approval, connection setup, stream state and, if allowed,
+//! mouse input; the picture goes over WebRTC (see `peer`). Messages are JSON with a `type`; the
 //! other end is `viewer.js`.
 
-use crate::access::{Decision, device_model};
+use crate::access::{Control, Decision, device_model};
+use crate::input::{Input, Pointer};
 use crate::peer;
 use crate::server::{Notify, Registry, Shared, find, for_phone};
 use axum::Extension;
@@ -12,12 +13,13 @@ use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::net::SocketAddr;
 use std::sync::LazyLock;
 use std::time::Duration;
 use tokio::sync::watch;
-use tokio::time::{Instant, interval, timeout};
+use tokio::time::{Instant, interval, sleep_until, timeout};
 
 /// One file for the phone: the style and the script are put into the page.
 static PAGE: LazyLock<String> = LazyLock::new(|| {
@@ -29,6 +31,9 @@ static PAGE: LazyLock<String> = LazyLock::new(|| {
 /// A device that silently drops off the network must not stay listed as connected.
 const PING_EVERY: Duration = Duration::from_secs(10);
 const SILENCE_LIMIT: Duration = Duration::from_secs(30);
+/// A device that holds a mouse button repeats itself every second. If it stops, the button is
+/// let go, or a lost connection would leave it pressed.
+const HOLD_LIMIT: Duration = Duration::from_secs(3);
 
 /// Style of the control bar on the phone; changes are sent to connected devices too.
 static BAR: LazyLock<watch::Sender<&str>> = LazyLock::new(|| watch::channel("a").0);
@@ -99,6 +104,7 @@ pub async fn upgrade(
                 registry,
                 token,
                 device,
+                notify,
             };
             connection.run(socket, code).await;
             shared.access.leave(device);
@@ -116,19 +122,15 @@ async fn receive(socket: &mut WebSocket, kind: &str) -> Option<Value> {
     }
 }
 
-/// Reads one text field from a JSON message of the expected type.
-fn read_field(message: Message, kind: &str, field: &str) -> Option<String> {
-    read_message(message, kind)?[field]
-        .as_str()
-        .map(str::to_owned)
+fn read_message(message: Message, kind: &str) -> Option<Value> {
+    read_json(message).filter(|message| message["type"] == kind)
 }
 
-fn read_message(message: Message, kind: &str) -> Option<Value> {
+fn read_json(message: Message) -> Option<Value> {
     let Message::Text(text) = message else {
         return None;
     };
-    let message: Value = serde_json::from_str(&text).ok()?;
-    (message["type"] == kind).then_some(message)
+    serde_json::from_str(&text).ok()
 }
 
 /// Pings the device. `false` if it has been silent too long or cannot be reached.
@@ -146,6 +148,7 @@ struct Connection {
     registry: Registry,
     token: String,
     device: u32,
+    notify: Notify,
 }
 
 impl Connection {
@@ -157,7 +160,10 @@ impl Connection {
             .wait_for_approval(&mut socket, &code, &mut decisions, &mut live)
             .await
         {
-            self.stream(&mut socket, &mut decisions, &mut live).await;
+            let link = self.shared.access.open_link(self.device);
+            self.stream(&mut socket, link, &mut decisions, &mut live)
+                .await;
+            self.shared.access.close_link(link);
         }
     }
 
@@ -219,6 +225,7 @@ impl Connection {
     async fn stream(
         &self,
         socket: &mut WebSocket,
+        link: u64,
         decisions: &mut watch::Receiver<()>,
         live: &mut watch::Receiver<bool>,
     ) {
@@ -226,7 +233,11 @@ impl Connection {
         live.mark_changed();
         let mut bar = BAR.subscribe();
         bar.mark_changed();
+        decisions.mark_changed();
 
+        let access = &self.shared.access;
+        let mut told: Option<Control> = None;
+        let mut pointer = self.shared.screen.map(Pointer::new);
         let mut picture: Option<peer::Connection> = None;
         let mut pings = interval(PING_EVERY);
         let mut heard = Instant::now();
@@ -249,8 +260,21 @@ impl Connection {
                     if changed.is_err() {
                         break;
                     }
-                    match self.shared.access.decision(self.device) {
-                        Decision::Approved => continue,
+                    match access.decision(self.device) {
+                        Decision::Approved => {
+                            let control = access.control(link);
+                            if control != Control::On && let Some(pointer) = &mut pointer {
+                                pointer.release();
+                            }
+                            if told.replace(control) == Some(control) {
+                                continue;
+                            }
+                            json!({
+                                "type": "control",
+                                "state": control,
+                                "possible": pointer.is_some(),
+                            })
+                        }
                         Decision::Gone => json!({ "type": "disconnected" }),
                         _ => json!({ "type": "rejected" }),
                     }
@@ -269,16 +293,51 @@ impl Connection {
                     if matches!(message, Message::Ping(_) | Message::Pong(_)) {
                         continue;
                     }
-                    let Some(offer) = read_field(message, "offer", "sdp") else {
+                    let Some(message) = read_json(message) else {
                         break;
                     };
-                    match self.answer(offer, &mut picture).await {
-                        Ok(reply) => reply,
-                        Err(error) => {
-                            eprintln!("WebRTC connection failed: {error}");
-                            break;
+                    match message["type"].as_str() {
+                        Some("offer") => {
+                            let Some(offer) = message["sdp"].as_str() else {
+                                break;
+                            };
+                            match self.answer(offer.to_owned(), &mut picture).await {
+                                Ok(reply) => reply,
+                                Err(error) => {
+                                    eprintln!("WebRTC connection failed: {error}");
+                                    break;
+                                }
+                            }
                         }
+                        Some("input") => {
+                            // Asked again for every message: control can end at any moment.
+                            if access.control(link) == Control::On
+                                && *live.borrow()
+                                && let Some(pointer) = &mut pointer
+                                && let Ok(input) = Input::deserialize(message)
+                            {
+                                pointer.apply(input);
+                            }
+                            continue;
+                        }
+                        Some("control") => {
+                            if message["wanted"] != true {
+                                access.leave_control(link);
+                            } else if pointer.is_some() && access.ask_control(link) {
+                                (self.notify)(access.quiet());
+                            }
+                            continue;
+                        }
+                        _ => break,
                     }
+                }
+                _ = sleep_until(heard + HOLD_LIMIT),
+                    if pointer.as_ref().is_some_and(Pointer::holding) =>
+                {
+                    if let Some(pointer) = &mut pointer {
+                        pointer.release();
+                    }
+                    continue;
                 }
             };
             let last = ["ended", "rejected", "disconnected"]

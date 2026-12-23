@@ -14,7 +14,7 @@ not publish details before a fixed version is out.
 Only the latest version gets fixes.
 
 Already known, and described in the [README](README.md#security): with secure mode off,
-someone on the same network can read the page and connect as an approved device. Ways
+someone on the same network can read the page, connect as an approved device, and change what a device in control sends. Ways
 around the approval **with secure mode on**, or from outside the network, are always worth
 a report.
 

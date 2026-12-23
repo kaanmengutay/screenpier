@@ -1,4 +1,4 @@
-import { deviceIcon, esc } from "../dom";
+import { deviceIcon, esc, icon } from "../dom";
 import { lang, t } from "../i18n";
 import { watching } from "../state";
 import type { Device, Form, Panel, Session, Tab } from "../types";
@@ -40,14 +40,23 @@ export function devicePanel(tab: Tab, session: Session) {
     `<button data-act="panel" data-panel="${panel}" aria-pressed="${open === panel}">${label}</button>`;
   const deviceButton = (action: string, device: Device, label: string, style = "") =>
     `<button class="${style}" data-act="${action}" data-session="${session.id}" data-device="${device.id}">${label}</button>`;
+  const handButton = (device: Device) => {
+    const on = device.control === "on";
+    const label = on ? t("Kontrolü kapat", "Stop control") : t("Kontrole izin ver", "Allow control");
+    return `<button class="hand" data-act="control" data-step="${on ? "stop" : "ask"}" aria-pressed="${on}"
+      aria-label="${label}" title="${label}"
+      data-session="${session.id}" data-device="${device.id}">${icon("hand")}</button>`;
+  };
 
   const lists: Record<Panel, () => Entry[]> = {
     devices: () =>
       connected.map((device) => ({
         ...device,
-        mark: "on",
-        detail: t("İzliyor", "Watching"),
-        button: deviceButton("disconnect", device, t("Kes", "Disconnect"), "cutoff"),
+        mark: device.control === "on" ? "on controls" : "on",
+        detail: device.control === "on" ? t("Kontrol ediyor", "In control") : t("İzliyor", "Watching"),
+        button:
+          (session.controllable ? handButton(device) : "") +
+          deviceButton("disconnect", device, t("Kes", "Disconnect"), "cutoff"),
       })),
     history: () =>
       session.history.map((entry) => ({

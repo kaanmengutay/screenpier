@@ -19,6 +19,8 @@ Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğin
 - Tablet, telefon, dizüstü ve masaüstü bilgisayarlarda çalışır, aynı anda birden fazla cihaz izleyebilir
 - QR kodu okutarak veya adresi tarayıcıda açarak bağlanma
 - İzleyen cihazda tam ekran, döndürme, doldurma ve dokunma kilidi çubuğu, üç farklı görünümde
+- İki parmakla %400'e kadar yakınlaştırma ve nerede olduğunu gösteren küçük harita
+- İzin verirsen paylaşılan monitörü dokunarak kontrol etme: tıklama, sağ tıklama, sürükleme ve kaydırma
 - Her yeni cihaz izlemeden önce bilgisayardan onaylanır
 - Bağlantı geçmişi, oturum bazında cihaz engelleme ve engeli kaldırma
 - WebRTC ile düşük gecikmeli görüntü, 30 veya 60 fps'te donanımsal H.264
@@ -44,6 +46,26 @@ Ekran görüntülerinde örnek içerik kullanıldı.
 3. Diğer cihazda QR kodu okut veya adresi tarayıcıda aç.
 4. İki ekrandaki kodu karşılaştır ve bilgisayarda **İzin ver**'e bas.
 5. Çubuğu açmak için görüntüye dokun: tam ekran, döndür, doldur ve dokunma kilidi. 5 saniye sonra yeniden gizlenir.
+6. Yakınlaştırmak için iki parmağını aç (en çok %400), gezinmek için sürükle. Bilgisayarda fare tekerleğini kullan. Küçük harita 5 saniye sonra kaybolur, yakınlaştırma kalır.
+
+### Bilgisayarı dokunarak kontrol etme
+
+Sen izin verene kadar kapalıdır ve aynı anda tek cihaz kontrol edebilir. Bütün bir monitörü paylaşırken çalışır, tek pencerede çalışmaz.
+
+1. Diğer cihazın çubuğunda **Kontrol**'e veya bilgisayarda cihazın yanındaki el simgesine bas.
+2. Bilgisayarda **Kontrole izin ver**'e bas.
+
+| Diğer cihazda | Bilgisayarda |
+|---|---|
+| Dokun | Tıklar |
+| Basılı tut | Sağ tıklar |
+| Tek parmakla sürükle | Sürükler |
+| İki parmağı aynı yöne kaydır | Kaydırır |
+| İki parmağı aç veya kapat | Bir şey olmaz, yalnızca görüntü yakınlaşır |
+
+Diğer cihazda fare varsa o da çalışır. Yazı yazmak henüz mümkün değil. Kontrol açıkken çubuğu kenardaki küçük tutamaç açar; bir köşeye veya kenarın ortasına taşımak için basılı tutup sürükle.
+
+ScreenPier kimin kontrol ettiğini gösterir ve yanında durdurma düğmesi bulunur. Bağlantı kopunca kontrol de biter, yeniden izin vermen gerekir. Yönetici olarak çalışan programlar ve Windows'un izin ekranı diğer cihaza tepki vermez.
 
 Durdurmak için bir cihazın yanındaki **Kes**'e, herkes için **Paylaşımı durdur**'a bas. Bağlantısı kesilen cihaz, sen yeniden izin vermeden hiçbir şey göremez.
 
@@ -107,7 +129,7 @@ ScreenPier, Windows'ta zaten var olan monitörleri paylaşır. Fazladan bir moni
 - **Sanal ekran sürücüsü:** Ayrı bir açık kaynak proje (MIT) olan [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver)'ı kur. Kurulum yönetici izni ister.
 - **Dummy plug:** Windows'a monitör takılıymış gibi gösteren küçük bir HDMI veya DisplayPort adaptörü. Yazılım gerekmez.
 
-Sonra **Win + P** tuşlarına basıp **Genişlet**'i seç. Windows ekran ayarlarında yeni monitörü **1920×1080** ve **60 Hz** yap; ScreenPier en çok 1080p ve 60 fps gönderir, daha yükseği yalnızca bilgisayarını yorar. Yeni monitörü ScreenPier'da paylaş ve pencereleri oraya sürükle. Diğer cihaz yalnızca görüntüyü gösterir; dokunarak, fareyle veya klavyeyle bilgisayarını kontrol edemez.
+Sonra **Win + P** tuşlarına basıp **Genişlet**'i seç. Windows ekran ayarlarında yeni monitörü **1920×1080** ve **60 Hz** yap; ScreenPier en çok 1080p ve 60 fps gönderir, daha yükseği yalnızca bilgisayarını yorar. Yeni monitörü ScreenPier'da paylaş ve pencereleri oraya sürükle. Yeni monitörü dokunarak kullanmak için [Bilgisayarı dokunarak kontrol etme](#bilgisayarı-dokunarak-kontrol-etme) bölümüne bak.
 
 ## Güvenlik
 
@@ -117,6 +139,8 @@ Görüntü her zaman WebRTC ile şifrelenir. Bağlantının nasıl kurulduğu **
 - **Açık:** Yalnızca HTTPS kabul edilir. ScreenPier kendi sertifikasını oluşturur, bu yüzden diğer cihaz ilk bağlantıda uyarı gösterir. Bu mod dinlenmeye karşı korur. Araya giren bir saldırgana karşı ise ancak uyarıyı kabul etmeden önce sertifikanın parmak izini Ayarlar'da gösterilenle karşılaştırırsan korur.
 
 Her iki durumda da yeni bir cihaz izlemeden önce bilgisayar sana sorar. Güvenli mod kapalıyken bu soru, ağını dinleyebilen birini durdurmaz.
+
+Bir cihazın bilgisayarı kontrol etmesi için ikinci bir izin gerekir. Bu izin yalnızca o bağlantıya aittir, yani cihazın gönderdiklerini kopyalamak izni almaya yetmez. Ama güvenli mod kapalıyken aynı ağda trafiği değiştirebilen biri, kontrolü elinde tutan bağlantı üzerinden tıklama gönderebilir. **Başkalarıyla paylaştığın bir ağda kontrole izin vermeden önce güvenli modu aç.** Kontrolü alan kişi, senin fareyle yapabildiğin neredeyse her şeyi yapabilir.
 
 ## Şeffaflık
 
@@ -136,7 +160,8 @@ Pencereyi bir Windows bileşeni olan Microsoft Edge WebView2 çizer. Bilgisayard
 **Ne yapabilir, ne yapamaz**
 
 - Yalnızca seçtiğin monitörü veya pencereyi yakalar, görüntüyü yalnızca onaylı bir cihaz izlerken sıkıştırır. Pencerede paylaşılabilecek ekranların küçük önizlemeleri de görünür, bunlar bilgisayarda kalır.
-- Kayıt yapmaz, görüntüleri diske yazmaz, ses almaz, diğer cihazın bilgisayarı kontrol etmesine izin vermez.
+- Kayıt yapmaz, görüntüleri diske yazmaz, ses almaz.
+- Başka bir cihaz fareyi ancak sen izin verirsen oynatıp tıklayabilir. Aynı anda tek cihaz kontrol edebilir ve izin yalnızca bağlı kaldığı sürece geçerlidir. ScreenPier bunu sürekli gösterir, tek tıkla durdurabilirsin.
 - Yönetici hakları olmadan çalışır. Yalnızca güvenlik duvarı kuralını silmek yönetici izni ister.
 - Windows ile birlikte başlamaz.
 - Bağlantı geçmişi bellekte tutulur ve oturum bitince silinir.
@@ -189,7 +214,7 @@ Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar** bölümünü aç,
 - Başka uygulamaların da kullandığı bir Windows bileşeni olan WebView2.
 - Kurduysan sanal ekran sürücüsü. Onu ayrıca kaldır.
 - Çalıştırdığın programlar hakkında Windows'un kendi tuttuğu izler.
-- İzleyen cihazda: çubuk seçimleri ve rastgele bir cihaz anahtarı, tarayıcının bilgisayarının adresi için tuttuğu verilerde. Sertifikayı kabul ettiysen veya sayfayı ana ekrana eklediysen bunları o cihazdan sil.
+- İzleyen cihazda: çubuk seçimleri ve rastgele bir cihaz anahtarı, tarayıcının bilgisayarının adresi için tuttuğu verilerde. Çubuk tutamacının yeri yalnızca oturum boyunca, o tarayıcı sekmesinde tutulur: oturum bitince veya sekme kapanınca silinir, yeni oturum eskisini kullanmaz. Yakınlaştırma oranı saklanmaz. Sertifikayı kabul ettiysen veya sayfayı ana ekrana eklediysen bunları o cihazdan sil.
 
 Pencere açmadan kaldırmak için `"%LOCALAPPDATA%\ScreenPier\uninstall.exe" /S /DELETEAPPDATA` komutunu çalıştır. O sırada soruları yanıtlayacak kimse olmadığı için güvenlik duvarı kuralı kalır.
 
