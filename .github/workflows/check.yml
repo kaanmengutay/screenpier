@@ -1,0 +1,38 @@
+# Runs `npm run check` for every pull request and every change on main.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Pull requests can contain any code, so this job gets no secrets and may only read.
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      # Pinned to a commit: a tag could be moved to other code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            src-tauri/target
+          key: rust-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy rustfmt
+        shell: bash
+      - run: npm ci
+      - run: npm run check

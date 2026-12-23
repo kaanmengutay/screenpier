@@ -1,0 +1,23 @@
+name: Idea / Fikir
+description: Suggest a feature or an improvement / Özellik veya iyileştirme öner
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Turkish. / İngilizce veya Türkçe yazabilirsin.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do that is hard or impossible now? / Şu an yapamadığın veya zorlandığın şey ne?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work? / Nasıl çalışabilir?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help / Yardım
+      options:
+        - label: I would like to write the code myself / Kodunu kendim yazmak isterim

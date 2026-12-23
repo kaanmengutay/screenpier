@@ -185,7 +185,7 @@ npm run check        # tipler, biçim, lint ve testler
 
 ## Katkıda bulunma
 
-[CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak. [docs/architecture.md](docs/architecture.md) parçaların nasıl birleştiğini, [docs/test-scenarios.md](docs/test-scenarios.md) neyin test edileceğini anlatır. İnsanlar ve yapay zekâ ajanları için kurallar [AGENTS.md](AGENTS.md) dosyasındadır. Bu belgeler İngilizcedir.
+Hata mı buldun, fikrin mi var? Türkçe veya İngilizce bir [issue](https://github.com/kaanmengutay/screenpier/issues/new/choose) aç. Güvenlik açıklarını gizlice bildir, bkz. [SECURITY.md](SECURITY.md). Kodu değiştirmek istersen [CONTRIBUTING.md](CONTRIBUTING.md) ile başla. [docs/architecture.md](docs/architecture.md) parçaların nasıl birleştiğini, [docs/test-scenarios.md](docs/test-scenarios.md) neyin test edileceğini anlatır. İnsanlar ve yapay zekâ ajanları için kurallar [AGENTS.md](AGENTS.md) dosyasındadır. Bu belgeler İngilizcedir.
 
 ## Yol haritası
 

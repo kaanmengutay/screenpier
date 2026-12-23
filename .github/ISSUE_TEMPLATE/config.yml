@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem / Güvenlik açığı
+    url: https://github.com/kaanmengutay/screenpier/security/advisories/new
+    about: Report it privately, not in a public issue. / Herkese açık yazma, buradan gizlice bildir.
+  - name: It does not connect / Bağlanmıyor
+    url: https://github.com/kaanmengutay/screenpier#step-by-step
+    about: Check this short list first. / Önce bu kısa listeye bak.

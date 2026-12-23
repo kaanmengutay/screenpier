@@ -1,0 +1,59 @@
+name: Bug / Hata
+description: Something does not work as it should / Bir şey düzgün çalışmıyor
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Turkish. Everyone can read this: **remove addresses, names and private content from text and screenshots.**
+
+        İngilizce veya Türkçe yazabilirsin. Bunu herkes görür: **yazılardan ve ekran görüntülerinden adresleri, isimleri ve özel içerikleri çıkar.**
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect? / Ne oluyor, ne olmalıydı?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it / Hatayı görme adımları
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ScreenPier version / ScreenPier sürümü
+      description: Settings → Updates / Ayarlar → Güncellemeler
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Computer / Bilgisayar
+      description: Windows version and graphics card / Windows sürümü ve ekran kartı
+      placeholder: Windows 11, NVIDIA RTX 3060
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Watching device and browser / İzleyen cihaz ve tarayıcı
+      placeholder: iPad, iPadOS 26, Safari
+  - type: dropdown
+    id: secure
+    attributes:
+      label: Secure mode / Güvenli mod
+      options:
+        - "Off / Kapalı"
+        - "On / Açık"
+        - "I do not know / Bilmiyorum"
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshots or anything else / Ekran görüntüsü veya eklemek istediklerin

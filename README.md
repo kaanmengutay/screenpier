@@ -185,7 +185,7 @@ npm run check        # types, formatting, lints and tests
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). [docs/architecture.md](docs/architecture.md) explains how the parts fit together, [docs/test-scenarios.md](docs/test-scenarios.md) lists what to test, and [AGENTS.md](AGENTS.md) holds the rules for people and AI coding agents.
+Found a bug or have an idea? Open an [issue](https://github.com/kaanmengutay/screenpier/issues/new/choose), in English or Turkish. Report security problems privately, see [SECURITY.md](SECURITY.md). To change the code, start with [CONTRIBUTING.md](CONTRIBUTING.md). [docs/architecture.md](docs/architecture.md) explains how the parts fit together, [docs/test-scenarios.md](docs/test-scenarios.md) lists what to test, and [AGENTS.md](AGENTS.md) holds the rules for people and AI coding agents.
 
 ## Roadmap
 
