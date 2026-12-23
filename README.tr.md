@@ -157,6 +157,16 @@ Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
 
 Bu, dosyanın sürüm sayfasındaki dosya olduğunu gösterir. Hazır bir dosyaya güvenmek istemezsen [kaynaktan derle](#kaynaktan-derleme).
 
+### Windows kurulum dosyası için uyarı veriyor
+
+Kurulum dosyasında Windows kod imzalama sertifikası yok, çünkü bu sertifikalar her yıl ücretli. Bu yüzden Windows yayıncıyı tanımıyor ve şunlardan biriyle karşılaşabilirsin:
+
+- **Tarayıcı**, dosyanın yaygın olarak indirilmediğini söyler. Dosyayı saklamayı seçebilirsin.
+- **"Windows kişisel bilgisayarınızı korudu"** (SmartScreen): Dosyayı yukarıda anlatıldığı gibi kontrol et, sonra **Ek bilgi → Yine de çalıştır**'ı seç.
+- Windows 11'deki **Akıllı Uygulama Denetimi** kurulumu tamamen engelleyebilir ve devam etme seçeneği sunmaz. Lütfen bu korumayı yalnızca ScreenPier için kapatma.
+
+Yukarıda anlatılan güncelleme imzası bundan farklıdır: Uygulama güncellemeleri onunla kontrol eder, Windows ona bakmaz.
+
 ## Kaldırma
 
 Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar** bölümünü aç, ScreenPier'ı bul ve **Kaldır**'ı seç. ScreenPier açıksa kaldırma programı onu kapatmak için sorar, sildiği her dosyayı da listeler. ScreenPier'ın bilgisayara koyduğu her şey şunlardır:

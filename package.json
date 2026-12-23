@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "bump": "node scripts/bump.mjs",
-    "release": "tauri build --config src-tauri/tauri.release.json && node scripts/release.mjs",
+    "release": "node scripts/release.mjs",
     "check": "npm run build && npm run check:rust",
     "check:rust": "cd src-tauri && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
   },

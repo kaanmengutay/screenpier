@@ -157,6 +157,16 @@ Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
 
 This shows that the file is the one on the release page. If you would rather not trust a ready-made file, [build it from source](#building-from-source).
 
+### Windows warns about the installer
+
+The installer has no Windows code-signing certificate, because these cost money every year. Windows therefore does not know the publisher, and you may see one of these:
+
+- **The browser** says that the file is not commonly downloaded. You can choose to keep it.
+- **"Windows protected your PC"** (SmartScreen): check the file as described above, then choose **More info → Run anyway**.
+- **Smart App Control** in Windows 11 may block the installer completely, without a way to continue. Please do not turn this protection off just for ScreenPier.
+
+The update signature described above is something else: the app uses it to check updates, and Windows does not look at it.
+
 ## Uninstalling
 
 Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choose **Uninstall**. If ScreenPier is running, the uninstaller asks to close it, and it lists every file it deletes. This is all that ScreenPier puts on a computer:
