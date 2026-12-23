@@ -83,7 +83,7 @@ async function offer(socket) {
 }
 
 // Messages from the computer; the sender is src-tauri/src/viewer/mod.rs.
-const handlers = {
+const handlers = new Map(Object.entries({
   waiting: (_, { code }) => {
     message.textContent = t("Bilgisayardan onay bekleniyor. Orada bu kodu görmelisin:", "Waiting for approval on the computer. You should see this code there:");
     codeBox.textContent = code;
@@ -106,7 +106,7 @@ const handlers = {
   ended: () => {
     ended = true;
   },
-};
+}));
 
 function connect() {
   const scheme = location.protocol === "https:" ? "wss" : "ws";
@@ -117,7 +117,8 @@ function connect() {
     const data = JSON.parse(event.data);
     // The code is shown only while waiting for approval.
     codeBox.hidden = data.type !== "waiting";
-    await handlers[data.type]?.(socket, data);
+    const handler = handlers.get(data.type);
+    if (typeof handler === "function") await handler(socket, data);
   };
   socket.onclose = () => {
     peer?.close();

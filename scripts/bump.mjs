@@ -19,7 +19,9 @@ const [now, next] = [current, version].map((text) => text.split(".").map(Number)
 const changed = next.findIndex((part, i) => part !== now[i]);
 if (changed < 0 || next[changed] < now[changed]) stop(`${version} is not newer than ${current}.`);
 
-const notes = existsSync(NEXT) ? readFileSync(NEXT, "utf8").replace(/<!--.*?-->/gs, "").trim() : "";
+const lines = existsSync(NEXT) ? readFileSync(NEXT, "utf8").split("\n") : [];
+// The template's comment is not part of the notes.
+const notes = lines.filter((line) => !line.startsWith("<!--")).join("\n").trim();
 if (!notes) stop(`Write what changed in ${NEXT} first.`);
 const target = `docs/releases/${version}.md`;
 if (existsSync(target)) stop(`${target} already exists.`);
