@@ -1,14 +1,18 @@
-# Suggests updates once a month, grouped, so that they stay easy to review.
+# Suggests small updates once a month, grouped, so that they stay easy to review.
+# Big ones can break capture or video; they need a person who tests them on devices.
+# Security updates are not affected by these limits.
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: monthly }
-    groups: { rust: { patterns: ["*"], update-types: [minor, patch] } }
+    groups: { rust: { patterns: ["*"] } }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
-    groups: { npm: { patterns: ["*"], update-types: [minor, patch] } }
+    groups: { npm: { patterns: ["*"] } }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

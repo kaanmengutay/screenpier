@@ -34,5 +34,9 @@ jobs:
           key: rust-${{ hashFiles('src-tauri/Cargo.lock') }}
       - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy rustfmt
         shell: bash
+      # Cargo.toml optimizes the libraries for smooth development builds. Here they only have
+      # to compile, which is several times faster without that.
+      - run: printf '[profile.dev.package."*"]\nopt-level = 0\ndebug = false\n' >> ~/.cargo/config.toml
+        shell: bash
       - run: npm ci
       - run: npm run check
