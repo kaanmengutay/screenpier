@@ -51,6 +51,8 @@ To stop, press **Disconnect** next to a device, or **Stop sharing** for everyone
 - It is not a guest Wi-Fi. Guest networks often keep devices apart.
 - Windows Firewall allows ScreenPier on the type of network you use. Windows treats many home networks as public.
 
+**Videos freeze when both screens play one?** This can come from the browser, even with nothing shared. We saw it in Brave: with a live stream on the second screen, videos on the main screen froze. Open one of the two in another browser.
+
 ## Settings
 
 | Setting | What it does | At first |
@@ -78,7 +80,14 @@ Measured on one Windows 11 PC with a development build. RAM is the private memor
 | The same at 60 fps | about 170 MB | about 2.5% |
 | Streaming at 30 fps, hidden in the tray | about 140 MB | about 0.8% |
 
-Frames are scaled, converted and encoded on the graphics card, and only while a device is watching. Each state was measured for 10 seconds; long sessions have not been measured yet.
+Frames are scaled, converted and encoded on the graphics card, and only while a device is watching. Each state was measured for 10 seconds. In an 18-minute stream at 60 fps to one phone, the processor stayed at about 2% and memory use did not keep growing.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/data-use-dark.png">
+  <img src="docs/images/data-use-light.png" width="760" alt="Data sent to one device while the screen is still, during typing, scrolling and video">
+</picture>
+
+The stream aims for at most 12 Mbit/s per device at 60 fps and 8 Mbit/s at 30 fps, with short peaks above that. Simple pictures need less, and a still one almost nothing. The chart is one recording on the PC above. This data stays on your local network and does not use your internet connection.
 
 ## Which devices can be the second screen
 
@@ -96,7 +105,7 @@ ScreenPier shares monitors that Windows already has. To get an extra one, use **
 - **Virtual display driver:** install [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver), a separate open-source project (MIT). Installing it needs administrator permission.
 - **Dummy plug:** a small HDMI or DisplayPort adapter that makes Windows think a monitor is connected. No software needed.
 
-Then press **Win + P**, choose **Extend**, share the new monitor in ScreenPier and drag windows onto it. The other device only shows the picture; it cannot control the computer by touch, mouse or keyboard.
+Then press **Win + P** and choose **Extend**. In the Windows display settings, set the new monitor to **1920×1080** and **60 Hz**; ScreenPier sends at most 1080p at 60 fps, so higher values only give your computer more work. Share the new monitor in ScreenPier and drag windows onto it. The other device only shows the picture; it cannot control the computer by touch, mouse or keyboard.
 
 ## Security
 

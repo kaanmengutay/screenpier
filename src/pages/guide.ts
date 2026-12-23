@@ -32,6 +32,7 @@ const turkish = `
     <h2>Sonra, iki yolda da aynı</h2>
     <ol>
       <li><b>Win + P</b> tuşlarına bas, <b>Genişlet</b>'i seç.</li>
+      <li>Windows <b>Ayarlar</b> → <b>Sistem</b> → <b>Ekran</b>'da yeni monitörü seç; çözünürlüğü <b>1920×1080</b>, <b>Gelişmiş ekran</b>'da yenileme hızını <b>60 Hz</b> yap. Daha yükseği diğer cihazda daha net görünmez, yalnızca bilgisayarını yorar.</li>
       <li>Aşağıdaki düğmeyle ekran listesine dön ve yeni monitörü paylaş.</li>
       <li>QR kodu tabletin ya da telefonunla okut; bilgisayarda adresi tarayıcıda aç. Sonra pencereleri o ekrana sürükle.</li>
     </ol>
@@ -69,6 +70,7 @@ const english = `
     <h2>Then, the same for both</h2>
     <ol>
       <li>Press <b>Win + P</b> and choose <b>Extend</b>.</li>
+      <li>In Windows <b>Settings</b> → <b>System</b> → <b>Display</b>, select the new monitor. Set the resolution to <b>1920×1080</b> and, under <b>Advanced display</b>, the refresh rate to <b>60 Hz</b>. Higher values do not look sharper on the other device; they only give your computer more work.</li>
       <li>Use the button below to go back to the screen list and share the new monitor.</li>
       <li>Scan the QR code with your tablet or phone, or open the address in a browser on another computer. Then drag windows onto that screen.</li>
     </ol>

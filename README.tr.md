@@ -51,6 +51,8 @@ Durdurmak için bir cihazın yanındaki **Kes**'e, herkes için **Paylaşımı d
 - Misafir Wi-Fi'ı olmamalı. Misafir ağları çoğu zaman cihazların birbirini görmesini engeller.
 - Windows Güvenlik Duvarı, kullandığın ağ türünde ScreenPier'a izin vermeli. Windows birçok ev ağını ortak ağ sayar.
 
+**İki ekranda aynı anda video izlerken donuyor mu?** Bu, hiçbir şey paylaşılmıyorken bile tarayıcıdan kaynaklanabilir. Brave'de gördük: ikinci ekranda canlı yayın açıkken ana ekrandaki videolar dondu. İkisinden birini başka bir tarayıcıda aç.
+
 ## Ayarlar
 
 | Ayar | Ne yapar | Başta |
@@ -78,7 +80,14 @@ Windows 11 yüklü tek bir bilgisayarda, geliştirme sürümüyle ölçüldü. R
 | Aynısı, 60 fps | yaklaşık 170 MB | yaklaşık %2,5 |
 | 30 fps yayın, pencere gizli | yaklaşık 140 MB | yaklaşık %0,8 |
 
-Kareler ekran kartında ölçeklenir, dönüştürülür ve sıkıştırılır, bu da yalnızca bir cihaz izlerken yapılır. Her durum 10 saniye ölçüldü, uzun süreli oturumlar henüz ölçülmedi.
+Kareler ekran kartında ölçeklenir, dönüştürülür ve sıkıştırılır, bu da yalnızca bir cihaz izlerken yapılır. Her durum 10 saniye ölçüldü. Bir telefona 60 fps ile 18 dakikalık yayında işlemci yaklaşık %2'de kaldı, bellek kullanımı artmaya devam etmedi.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/tr/data-use-dark.png">
+  <img src="docs/images/tr/data-use-light.png" width="760" alt="Ekran durgunken, yazı yazarken, kaydırırken ve video oynarken bir cihaza gönderilen veri">
+</picture>
+
+Yayın cihaz başına 60 fps'te en çok 12 Mbit/s, 30 fps'te 8 Mbit/s hedefler; kısa süreli bunu aşabilir. Sade görüntü daha az, durgun görüntü neredeyse hiç veri harcamaz. Grafik, yukarıdaki bilgisayarda alınmış tek bir kayıttır. Bu veri yerel ağında kalır, internet bağlantını kullanmaz.
 
 ## Hangi cihazlar ikinci ekran olabilir
 
@@ -96,7 +105,7 @@ ScreenPier, Windows'ta zaten var olan monitörleri paylaşır. Fazladan bir moni
 - **Sanal ekran sürücüsü:** Ayrı bir açık kaynak proje (MIT) olan [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver)'ı kur. Kurulum yönetici izni ister.
 - **Dummy plug:** Windows'a monitör takılıymış gibi gösteren küçük bir HDMI veya DisplayPort adaptörü. Yazılım gerekmez.
 
-Sonra **Win + P** tuşlarına basıp **Genişlet**'i seç, yeni monitörü ScreenPier'da paylaş ve pencereleri oraya sürükle. Diğer cihaz yalnızca görüntüyü gösterir; dokunarak, fareyle veya klavyeyle bilgisayarını kontrol edemez.
+Sonra **Win + P** tuşlarına basıp **Genişlet**'i seç. Windows ekran ayarlarında yeni monitörü **1920×1080** ve **60 Hz** yap; ScreenPier en çok 1080p ve 60 fps gönderir, daha yükseği yalnızca bilgisayarını yorar. Yeni monitörü ScreenPier'da paylaş ve pencereleri oraya sürükle. Diğer cihaz yalnızca görüntüyü gösterir; dokunarak, fareyle veya klavyeyle bilgisayarını kontrol edemez.
 
 ## Güvenlik
 

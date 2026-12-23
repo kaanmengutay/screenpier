@@ -13,6 +13,10 @@ use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoTaskMe
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{GUID, Interface, Result};
 
+/// Finest quality the encoder may use (H.264 QP; lower is finer). Without this
+/// limit simple pictures use the whole bitrate for detail the eye cannot see.
+const FINEST_QP: u32 = 20;
+
 /// The bitrate goes up at 60 fps so the picture stays just as sharp.
 fn bitrate() -> u32 {
     if fps() == 60 { 12_000_000 } else { 8_000_000 }
@@ -263,28 +267,32 @@ fn configure(activate: &IMFActivate, width: u32, height: u32) -> Result<(IMFTran
             .GetAttributes()?
             .SetUINT32(&MF_TRANSFORM_ASYNC_UNLOCK, 1)?;
 
-        // On encoders the output type is set first.
-        let output = video_type(MFVideoFormat_H264, width, height)?;
-        output.SetUINT32(&MF_MT_AVG_BITRATE, bitrate())?;
-        output.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Base.0 as u32)?;
-        transform.SetOutputType(0, &output, 0)?;
-        transform.SetInputType(0, &video_type(MFVideoFormat_NV12, width, height)?, 0)?;
-
         let codec: ICodecAPI = transform.cast()?;
+        // Set before the output type: NVIDIA's encoder reports success afterwards
+        // too, but then keeps its own keyframe interval.
         // Not every encoder supports every setting; unsupported ones are skipped.
-        let settings: [(GUID, VARIANT); 5] = [
+        let settings: [(GUID, VARIANT); 6] = [
             (CODECAPI_AVLowLatencyMode, VARIANT::from(true)),
             (
                 CODECAPI_AVEncCommonRateControlMode,
                 VARIANT::from(eAVEncCommonRateControlMode_CBR.0 as u32),
             ),
             (CODECAPI_AVEncCommonMeanBitRate, VARIANT::from(bitrate())),
+            (CODECAPI_AVEncVideoMinQP, VARIANT::from(FINEST_QP)),
             (CODECAPI_AVEncMPVGOPSize, VARIANT::from(fps() * 4)),
             (CODECAPI_AVEncMPVDefaultBPictureCount, VARIANT::from(0u32)),
         ];
         for (key, value) in &settings {
             let _ = codec.SetValue(key, value);
         }
+
+        // On encoders the output type is set before the input type.
+        let output = video_type(MFVideoFormat_H264, width, height)?;
+        output.SetUINT32(&MF_MT_AVG_BITRATE, bitrate())?;
+        output.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_Base.0 as u32)?;
+        transform.SetOutputType(0, &output, 0)?;
+        transform.SetInputType(0, &video_type(MFVideoFormat_NV12, width, height)?, 0)?;
+
         Ok((transform, codec))
     }
 }
