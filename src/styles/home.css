@@ -1,0 +1,115 @@
+/* Home page. */
+
+/* A session: source -> beam -> devices */
+.flow {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr) auto;
+  background: var(--raised);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line);
+  padding: 12px;
+}
+.flow + .flow, li + li > .flow { margin-top: 12px; }
+.flow .open { border-radius: 8px; aspect-ratio: 16/10; overflow: hidden; }
+.flow .open:hover { box-shadow: 0 0 0 3px var(--beam); }
+.mid {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 14px 3px 18px;
+}
+.name { display: flex; align-items: center; gap: 9px; }
+.route { display: flex; align-items: center; margin-left: -18px; }
+.beam {
+  flex: 0 0 54px;
+  height: 4px;
+  margin-right: 12px;
+  background: repeating-linear-gradient(90deg, var(--beam) 0 7px, transparent 7px 14px);
+  background-size: 14px 4px;
+  animation: run .8s steps(14) infinite;
+}
+.beam.idle {
+  animation: none;
+  background: repeating-linear-gradient(90deg, var(--line) 0 7px, transparent 7px 14px);
+}
+@keyframes run { to { background-position: 14px 0; } }
+.devs { display: flex; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.acts { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.dev {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  border-radius: 8px;
+  background: var(--beam-soft);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dev.none {
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Nothing shared yet */
+.empty {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 36px;
+  padding: 30px 46px;
+}
+.empty h1 { font-size: 36px; margin-bottom: 12px; }
+.empty p { font-size: 15px; max-width: 36ch; margin-bottom: 24px; }
+.empty > svg { width: 100%; }
+.empty .ray { animation: ray 1.12s steps(14) infinite; }
+@keyframes ray { to { stroke-dashoffset: -22; } }
+
+/* Blurred blobs drifting to the bottom right */
+/* A smooth animation makes the GPU redraw the page on every screen refresh. All
+   steps on this page are 80 ms, so they share the same redraws. */
+.empty { position: relative; overflow: hidden; }
+.empty > :not(.glow, .brand) { position: relative; }
+.glow { position: absolute; inset: 0; pointer-events: none; }
+.glow i {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--beam);
+  filter: blur(70px);
+  opacity: 0;
+  animation: drift 16s steps(200) infinite, glow 16s infinite;
+}
+.glow i:nth-child(1) { width: 260px; height: 260px; left: -8%; top: -20%; }
+.glow i:nth-child(2) { width: 190px; height: 190px; left: 32%; top: -16%; animation-delay: -9.04s; }
+.glow i:nth-child(3) { width: 220px; height: 220px; left: -16%; top: 32%; animation-delay: -5.04s; }
+@keyframes drift { from { translate: 0 0; } to { translate: 55vw 55vw; } }
+@keyframes glow {
+  from { opacity: 0; animation-timing-function: steps(40); }
+  20% { opacity: .22; }
+  75% { opacity: .22; animation-timing-function: steps(50); }
+  to { opacity: 0; }
+}
+
+/* Name, version and link at the bottom */
+.brand { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.brand strong { font-weight: 600; letter-spacing: -.02em; }
+.brand span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.brand button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.brand button:hover { background: var(--raised); color: var(--text); }
+.empty .brand { position: absolute; left: 46px; right: 36px; bottom: 14px; }
+.pad.home { display: flex; flex-direction: column; min-height: 100%; padding-bottom: 14px; }
+.pad.home .brand { margin-top: auto; padding-top: 16px; }

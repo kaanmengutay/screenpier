@@ -1,0 +1,59 @@
+/* Colours and fonts. Use these variables, never a fixed colour, so both themes work. */
+:root {
+  --chrome: #000000;
+  --chrome-hover: #111113;
+  --chrome-text: #a1a1aa;
+  --page: #000000;
+  --sel: #131316;
+  --raised: #111113;
+  --sunken: #050505;
+  --line: rgb(255 255 255 / .09);
+  --seg: #161619;
+  --seg-on: #2e2e34;
+  --text: #fafafa;
+  --muted: #8f8f99;
+  --action: #fafafa;
+  --action-hover: #e4e4e7;
+  --on-action: #09090b;
+  --beam: #5b8cff;
+  --beam-soft: rgb(91 140 255 / .14);
+  --live: #3ddc97;
+  --stop: #ff7a70;
+  --stop-soft: rgb(255 122 112 / .12);
+  --desk: #000000;
+  --display: "Geist", "Segoe UI", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --hairline: rgb(255 255 255 / .2);
+  --toast: #1c1c1f;
+  --thumb: rgb(255 255 255 / .14);
+  --thumb-hover: rgb(255 255 255 / .28);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --chrome: #d4d4d8;
+  --chrome-hover: #c8c8ce;
+  --chrome-text: #52525b;
+  --page: #ffffff;
+  --sel: #e9e9ed;
+  --raised: #ffffff;
+  --sunken: #f4f4f5;
+  --line: rgb(0 0 0 / .11);
+  --seg: #ececef;
+  --seg-on: #ffffff;
+  --text: #18181b;
+  --muted: #62626b;
+  --action: #18181b;
+  --action-hover: #3f3f46;
+  --on-action: #fafafa;
+  --beam: #2f66e0;
+  --beam-soft: rgb(47 102 224 / .14);
+  --live: #0f8a5b;
+  --stop: #c4342b;
+  --stop-soft: rgb(196 52 43 / .1);
+  --desk: #e4e4e7;
+  --hairline: rgb(0 0 0 / .2);
+  --toast: #18181b;
+  --thumb: rgb(0 0 0 / .18);
+  --thumb-hover: rgb(0 0 0 / .32);
+  color-scheme: light;
+}

@@ -1,0 +1,96 @@
+# Rules for working on ScreenPier
+
+For people and AI coding agents. ScreenPier shows a monitor or window of a computer
+in the browser of a phone or tablet: Rust and Tauri 2 on the computer, plain
+TypeScript for the window, plain JavaScript for the phone page. It runs on Windows;
+macOS and Linux are planned.
+
+Read [docs/architecture.md](docs/architecture.md) before a change that touches more
+than one file, and use [docs/test-scenarios.md](docs/test-scenarios.md) to check it.
+
+## Commands
+
+```sh
+npm install
+npm run tauri dev   # run the app; editing Rust restarts it and drops open shares
+npm run check       # types, build, formatting, lints and tests: must pass
+```
+
+Three more tests need a real screen and a hardware encoder:
+
+```sh
+cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
+```
+
+## Where things go
+
+| To change | Look in |
+|---|---|
+| A page of the window | `src/pages/` |
+| A piece used on several pages, or shown over them | `src/components/` |
+| What a button does | `src/actions.ts` |
+| What the window remembers | `src/state.ts` |
+| Colours, spacing | `src/styles/`; colours only in `theme.css` |
+| An icon | the `<symbol>` list in `index.html` |
+| The phone page | `src-tauri/src/viewer/` |
+| Capturing, encoding | `src-tauri/src/capture/`, `src-tauri/src/video/` |
+| Who may watch | `src-tauri/src/access.rs` |
+| Commands the window can call | `src-tauri/src/sessions.rs`, listed in `lib.rs` |
+
+## Rules
+
+**Language**
+
+- Code, comments, logs, commits and docs are in English.
+- Text a user sees exists in Turkish and English, side by side: `t("Türkçe", "English")`
+  in TypeScript and on the phone page, `tr("Türkçe", "English")` in Rust. Never add one
+  without the other.
+- The window uses the language chosen in Settings. The phone page uses the phone's.
+
+**Interface**
+
+- No UI framework. A page is a function that returns HTML; change `state`, then call
+  `render()`. Do not edit the drawn page by hand: the next `render()` replaces it.
+- Text from outside (window titles, device names, addresses) goes into HTML through
+  `esc()`. Leaving it out is a security bug.
+- Buttons have no listeners of their own. Give them `data-act="name"` and add `name` to
+  `actions.ts`.
+- Use the colour variables, and check both themes. Look for an existing class before
+  adding one: all stylesheets share one namespace.
+- Animations respect `prefers-reduced-motion`.
+
+**Security**
+
+- No device gets a picture before it is approved on the computer. Do not add a way
+  around `Access`.
+- Secure mode never falls back to HTTP.
+- New links opened by the app also need an entry in
+  `src-tauri/capabilities/default.json`. Keep that file as short as possible.
+
+**Performance**
+
+- Frames stay on the graphics card. Read pixels back only when the encoder or a preview
+  needs them.
+- Do nothing that nobody sees: encoding stops without viewers, and polling stops while
+  the window is hidden.
+- After a change to capture, video or polling, compare CPU and memory with the table in
+  the README.
+
+**Code**
+
+- Prefer clear names and small functions to comments. A comment says *why*, or something
+  the code cannot show.
+- Do not add a dependency for something a few lines can do.
+- Platform code stays behind the interface in `capture/mod.rs` and `video/mod.rs`; keep
+  `unsupported.rs` in step so other systems still compile.
+- Fields shared by both sides exist twice: the Rust struct and `src/types.ts`. Change
+  both.
+
+## Before you finish
+
+1. `npm run check` passes.
+2. You ran the matching scenarios in `docs/test-scenarios.md`, and say which ones you
+   could not run. Do not report something as tested when it was not.
+3. The README and `docs/` still describe what the app does.
+4. No personal data in the commit: real IP addresses, e-mail addresses, user folders,
+   screenshots of a real desktop, keys or certificates.

@@ -1,0 +1,76 @@
+/** Data exchanged with Rust. Field names match the structs in `src-tauri/src`. */
+
+export type Kind = "monitor" | "window";
+
+/** Something that can be shared: `capture::Source` in Rust. */
+export interface Source {
+  id: string;
+  kind: Kind;
+  name: string;
+  detail: string;
+  minimized: boolean;
+}
+
+/** A phone or tablet: `access::DeviceInfo` in Rust. */
+export interface Device {
+  id: number;
+  name: string;
+  address: string;
+  /** Pairing code shown on both screens. */
+  code: string;
+  /** Still waiting for approval. */
+  pending: boolean;
+}
+
+/** One line of the connection history: `access::Entry` in Rust. */
+export interface LogEntry {
+  name: string;
+  address: string;
+  kind: "connected" | "left" | "blocked";
+  /** Unix time, milliseconds. */
+  at: number;
+}
+
+/** A running share: `sessions::SessionInfo` in Rust. */
+export interface Session {
+  id: number;
+  source_id: string;
+  title: string;
+  url: string;
+  qr_svg: string;
+  devices: Device[];
+  blocked: Device[];
+  history: LogEntry[];
+  /** Frames captured since the last query. */
+  frames: number;
+  /** `false` once the shared source is closed. */
+  live: boolean;
+}
+
+/** `sessions::Settings` in Rust. */
+export interface Settings {
+  secure: boolean;
+  /** Missing if HTTPS could not be started. */
+  fingerprint: string | null;
+}
+
+/** Menu in the side panel of a session. */
+export type Panel = "devices" | "history" | "blocked";
+
+/** A tab either shows a session or has no source picked yet. */
+export interface Tab {
+  id: number;
+  kind: Kind;
+  session: number | null;
+  /** The second monitor guide is open. */
+  guide?: boolean;
+  /** A pinned tab sits at the start, small and without a close button. */
+  pinned?: boolean;
+  /** Menu that is open in the side panel. */
+  panel?: Panel;
+}
+
+export type Theme = "dark" | "light" | "system";
+
+/** Toolbar on the phone: pill, edge or top strip. */
+export type PhoneBar = "a" | "b" | "c";

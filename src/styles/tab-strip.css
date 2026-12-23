@@ -1,0 +1,134 @@
+/* Tab strip and window buttons. */
+.strip {
+  user-select: none;
+  display: flex;
+  align-items: flex-end;
+  height: 44px;
+  flex: none;
+  border-bottom: 3px solid var(--sel);
+  background: var(--chrome);
+  color: var(--chrome-text);
+  padding-left: 8px;
+}
+.tabs {
+  display: flex;
+  padding-right: 9px;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  scroll-padding: 0 54px;
+}
+.tab {
+  position: relative; display: flex; align-items: center; height: 36px;
+  width: 214px; flex: 0 1 auto; min-width: 46px; border-radius: 10px 10px 0 0;
+}
+.tab.on { min-width: 104px; }
+.tab.home {
+  width: 46px;
+  min-width: 46px;
+  flex: none;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--chrome);
+}
+.tabs.tight .tab:not(.on):not(.home) :is(.x, .label) { display: none; }
+.tabs.tight .tab:not(.on) .pick { justify-content: center; padding: 0; gap: 5px; }
+.tab:not(.on):hover { background: var(--chrome-hover); }
+.tab.on { background: var(--sel); color: var(--text); z-index: 1; }
+.tab.on::before, .tab.on::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+}
+.tab.on::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent 8.5px, var(--sel) 9px);
+}
+.tab.on::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent 8.5px, var(--sel) 9px);
+}
+.tabs.sorting .tab:not(.home):not(.dragging) { transition: transform .16s; }
+.tab.dragging { z-index: 3; }
+.tab.dragging:not(.on) { background: var(--chrome-hover); }
+.tab.pinned, .tab.pinned.on { width: 56px; min-width: 56px; flex: none; }
+.tab.pinned :is(.x, .label) { display: none; }
+.tab.pinned .pick { justify-content: center; padding: 0; gap: 5px; }
+
+.tab.home.on::before { display: none; }
+.tab.home.on { border-radius: 10px 10px 0 0; }
+.tab:not(.on):not(.home) + .tab:not(.on)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  height: 16px;
+  width: 1px;
+  background: var(--hairline);
+}
+.pick {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 11px;
+  text-align: left;
+  border-radius: inherit;
+}
+.home .pick { justify-content: center; padding: 0; }
+.pick:focus-visible { outline-offset: -3px; }
+.x {
+  width: 24px;
+  height: 24px;
+  margin-right: 7px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.x .ic { width: 12px; height: 12px; }
+.x:hover { background: rgb(128 160 156 / .32); }
+.plus {
+  width: 32px;
+  height: 32px;
+  margin: 0 6px 3px 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.plus:hover { background: var(--chrome-hover); }
+.drag { flex: 1; min-width: 16px; height: 100%; }
+.winbtns { display: flex; align-self: stretch; }
+.winbtns button { width: 46px; height: 100%; display: grid; place-items: center; }
+.winbtns button:hover { background: var(--chrome-hover); }
+.winbtns button:last-child:hover { background: #c42b1c; color: #fff; }
+.winbtns button:focus-visible { outline-offset: -3px; }
+.winbtns .ic { width: 12px; height: 12px; stroke-width: 1.3; }
+.winbtns .ic.gear { width: 16px; height: 16px; }
+
+/* Menu on right click */
+.menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 190px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--toast);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgb(0 0 0 / .45);
+  display: grid;
+}
+.menu button { height: 32px; padding: 0 10px; border-radius: 6px; text-align: left; }
+.menu button { display: flex; align-items: center; gap: 9px; }
+.menu button:hover, .menu button:focus-visible { background: var(--beam-soft); }
+.menu button.danger { color: var(--stop); }
+.menu button.danger:hover, .menu button.danger:focus-visible { background: var(--stop-soft); }

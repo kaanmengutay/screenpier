@@ -1,0 +1,129 @@
+/* Settings page. */
+.pad.settings { max-width: 900px; margin: 0 auto; container-type: inline-size; }
+.settings h1 { margin-bottom: 20px; }
+.settings .set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.settings .set > div:first-child { max-width: 540px; }
+.settings .set small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+/* Row with options: description on the left, aligned options on the right. */
+.settings .set.pick-one {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Small options (language, frame rate) */
+.opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.opts button {
+  height: 38px;
+  min-width: 108px;
+  padding: 0 15px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.opts button:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--hairline); }
+.opts button[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 2px var(--beam); }
+.lang-flag { width: 21px; height: 14px; border-radius: 3px; flex: none; }
+
+/* Cards with previews (appearance, phone toolbar) */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cards button { position: relative; display: block; text-align: left; border-radius: 12px; }
+.cards .art {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 9px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sel);
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow .15s;
+}
+.cards button:hover .art { box-shadow: 0 0 0 1px var(--hairline); }
+.cards button[aria-pressed="true"] .art { box-shadow: 0 0 0 2px var(--beam); }
+.cards strong, .cards small { padding: 0 2px; }
+.cards strong { display: block; }
+.cards .tick {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+  background: var(--beam);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--page);
+}
+.cards .tick .ic { width: 12px; height: 12px; stroke-width: 2.4; }
+.cards button[aria-pressed="true"] .tick { display: grid; }
+
+/* Preview: app window */
+.mock {
+  position: absolute;
+  inset: 0;
+  background: var(--m-page);
+  --m-strip: #000;
+  --m-page: #000;
+  --m-sel: #26262b;
+  --m-ink: #fafafa;
+  --m-box: #1b1b1f;
+}
+.mock.light {
+  --m-strip: #d4d4d8;
+  --m-page: #fff;
+  --m-sel: #f4f4f6;
+  --m-ink: #27272a;
+  --m-box: #e4e4e8;
+}
+.mock.half { clip-path: inset(0 0 0 50%); }
+.mock svg { display: block; width: 100%; height: 100%; }
+
+/* Preview: phone held sideways */
+.handset {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 84%;
+  aspect-ratio: 19.5 / 9;
+  padding: 3px;
+  border-radius: 13px;
+  background: #4b4b54;
+}
+.handset svg { display: block; width: 100%; height: 100%; border-radius: 10px; background: #000; }
+
+.settings .cert {
+  display: grid;
+  gap: 8px;
+  margin: -4px 0 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--sel);
+  font-size: 13px;
+}
+.settings .cert code { font: 500 11.5px/1.6 var(--mono); word-break: break-all; user-select: text; }
+
+@container (max-width: 760px) {
+  .settings .set.pick-one { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}

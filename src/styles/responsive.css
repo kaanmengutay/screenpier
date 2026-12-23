@@ -1,0 +1,28 @@
+/* Narrow windows. */
+@media (max-width: 800px) {
+  .pad { padding: 22px 20px; }
+  .flow { grid-template-columns: 164px minmax(0, 1fr) auto; }
+  .flow .open { align-self: center; }
+  .beam { flex-basis: 34px; }
+  .sess.waiting { padding: 22px 24px; gap: 32px; grid-template-columns: minmax(0, 1fr) 270px; }
+  .sess.watching {
+    grid-template-columns: minmax(0, 1fr) clamp(204px, var(--rail, 204px), 55%);
+    gap: 16px;
+    padding: 16px;
+  }
+  .add { grid-template-columns: 70px 1fr; } .add svg { width: 70px; }
+  .empty, .ended { padding: 24px; gap: 24px; }
+  .empty h1 { font-size: 30px; }
+}
+@media (max-width: 620px) {
+  .sess.waiting, .sess.watching, .empty, .ended {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .view .frame { aspect-ratio: 16/10; flex: none; }
+  .sizer { display: none; }
+  .flow { grid-template-columns: 110px minmax(0, 1fr); }
+  .acts { grid-column: 1 / -1; flex-direction: row; margin-top: 12px; }
+  .winbtns button { width: 36px; }
+  .head { flex-wrap: wrap; }
+}

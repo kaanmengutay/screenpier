@@ -1,0 +1,43 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/schemas/
+*.tsbuildinfo
+
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+*.keystore
+tauri-signing*
+*.local
+
+# Logs and temporary files
+logs/
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.sw?
+
+# Design experiments (chosen logo: design/logo/screenpier.svg)
+design/logo/concept-*.svg
+design/logo/preview.html
+design/fonts/

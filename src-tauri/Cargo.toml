@@ -1,0 +1,63 @@
+[package]
+name = "screenpier"
+version = "0.1.0"
+description = "Show your computer screen on a phone or tablet"
+license = "MIT"
+authors = ["kaanmengutay"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "screenpier_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jpeg-encoder = { version = "0.7.1", features = ["simd"] }
+axum = { version = "0.8.9", features = ["ws"] }
+tokio = { version = "1.55.0", features = ["net", "sync", "time"] }
+qrcode = { version = "0.15.0", default-features = false, features = ["svg"] }
+getrandom = "0.4.4"
+webrtc = "0.17"
+yuv = "0.8.23"
+bytes = "1.12.2"
+axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = "0.13"
+ring = "0.17"
+time = "0.3"
+
+
+# Keep capture and JPEG encoding fast in development builds too.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Ole", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi_Common", "Win32_UI_WindowsAndMessaging"] }
+windows-capture = "2.0.1"
+webview2-com = "0.39"
+
+[dev-dependencies]
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }

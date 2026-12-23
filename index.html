@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScreenPier</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <!-- Icons, used as <use href="#name"/>; see icon() in src/dom.ts. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="logo" viewBox="128 128 768 768"><path fill="currentColor" d="M224 128H800A96 96 0 0 1 896 224V608A96 96 0 0 1 800 704H736A32 32 0 0 1 704 672V608A96 96 0 0 0 608 512H416A96 96 0 0 0 320 608V672A32 32 0 0 1 288 704H224A96 96 0 0 1 128 608V224A96 96 0 0 1 224 128Z"/><rect x="384" y="576" width="256" height="320" rx="52" fill="#5b8cff"/></symbol>
+      <symbol id="flag-tr" viewBox="0 0 1200 800"><path fill="#e30a17" d="M0 0h1200v800H0z"/><circle cx="425" cy="400" r="200" fill="#fff"/><circle cx="475" cy="400" r="160" fill="#e30a17"/><path fill="#fff" d="M583.300 400 764.200 458.800 652.400 304.900V495.100L764.200 341.200z"/></symbol>
+      <symbol id="flag-gb" viewBox="0 0 45 30"><path fill="#012169" d="M0 0h45v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l45 30M45 0 0 30"/><path stroke="#c8102e" stroke-width="2.400" d="M0 0l45 30M45 0 0 30"/><path stroke="#fff" stroke-width="10" d="M22.500 0v30M0 15h45"/><path stroke="#c8102e" stroke-width="6" d="M22.500 0v30M0 15h45"/></symbol>
+      <symbol id="apps" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M1.5 5.8h13"/></symbol>
+      <symbol id="pin" viewBox="0 0 16 16"><path d="M5.5 2h5M6.5 2v4.2L4.5 9.5h7L9.5 6.2V2M8 9.5V14"/></symbol>
+      <symbol id="unpin" viewBox="0 0 16 16"><path d="M5.5 2h5M6.5 2v4.2L4.5 9.5h7L9.5 6.2V2M8 9.5V14M2.5 2.5l11 11"/></symbol>
+      <symbol id="monitor" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 13.8h5M8 11v2.8"/></symbol>
+      <symbol id="device" viewBox="0 0 16 16"><rect x="3.5" y="1.5" width="9" height="13" rx="2"/><path d="M7 12.3h2"/></symbol>
+      <symbol id="close" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></symbol>
+      <symbol id="plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+      <symbol id="github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+      <symbol id="gear" viewBox="0 0 16 16"><path d="M13.07 6.83L14.73 7.05L14.73 8.95L13.07 9.17L12.41 10.76L13.43 12.09L12.09 13.43L10.76 12.41L9.17 13.07L8.95 14.73L7.05 14.73L6.83 13.07L5.24 12.41L3.91 13.43L2.57 12.09L3.59 10.76L2.93 9.17L1.27 8.95L1.27 7.05L2.93 6.83L3.59 5.24L2.57 3.91L3.91 2.57L5.24 3.59L6.83 2.93L7.05 1.27L8.95 1.27L9.17 2.93L10.76 3.59L12.09 2.57L13.43 3.91L12.41 5.24Z"/><circle cx="8" cy="8" r="2.2"/></symbol>
+      <symbol id="min" viewBox="0 0 12 12"><path d="M1.5 6h9"/></symbol>
+      <symbol id="max" viewBox="0 0 12 12"><rect x="1.8" y="1.8" width="8.4" height="8.4" rx="1"/></symbol>
+      <symbol id="copy" viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M3.5 10.5h-1v-8h8v1"/></symbol>
+      <symbol id="refresh" viewBox="0 0 16 16"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4M13.5 1.8v3h-3"/></symbol>
+      <symbol id="check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></symbol>
+      <symbol id="off" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5"/><path d="M5.5 13.8h5M6 5l4 3.6M10 5L6 8.6"/></symbol>
+    </svg>
+
+    <!-- Filled in by src/render.ts. The labels are translated in src/appearance.ts. -->
+    <div class="window">
+      <div class="strip" data-tauri-drag-region>
+        <div class="tabs" id="tabs" role="group" aria-label="Sessions"></div>
+        <button class="plus" data-act="new" aria-label="New session" title="New session"><svg class="ic"><use href="#plus"/></svg></button>
+        <div class="drag" data-tauri-drag-region></div>
+        <div class="winbtns">
+          <button data-act="settings" aria-label="Settings" title="Settings"><svg class="ic gear"><use href="#gear"/></svg></button>
+          <button id="minimize" aria-label="Minimize"><svg class="ic"><use href="#min"/></svg></button>
+          <button id="maximize" aria-label="Maximize"><svg class="ic"><use href="#max"/></svg></button>
+          <button id="quit" aria-label="Close"><svg class="ic"><use href="#close"/></svg></button>
+        </div>
+      </div>
+      <div id="bar"></div>
+      <main class="page" id="page"></main>
+      <div id="over"></div>
+      <div id="tour"></div>
+      <div id="confirm"></div>
+      <div id="ask"></div>
+      <div id="menu"></div>
+      <div id="askbar"></div>
+      <div id="toast" role="status"></div>
+    </div>
+  </body>
+</html>

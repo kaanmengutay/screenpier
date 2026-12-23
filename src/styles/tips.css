@@ -1,0 +1,39 @@
+/* Bubbles shown the first time a screen is opened. */
+.tour { position: fixed; inset: 0; z-index: 7; animation: fade .18s ease-out; }
+/* The window can still be dragged and its buttons work while a tip is open. */
+.strip .drag { position: relative; z-index: 8; }
+#minimize, #maximize, #quit { position: relative; z-index: 8; }
+.tour .spot {
+  position: absolute;
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--beam), 0 0 0 100vmax rgb(0 0 0 / .55);
+  transition: all .25s cubic-bezier(.2,.7,.2,1);
+}
+.tour .tip {
+  position: absolute;
+  width: 320px;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .4);
+}
+.tour .arrow {
+  position: absolute;
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  rotate: 45deg;
+  background: var(--raised);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+.tour .tip.above .arrow { top: auto; bottom: -7px; rotate: 225deg; }
+.tour .foot { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.tour .dots { display: flex; gap: 6px; margin-right: auto; }
+.tour .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--hairline); }
+.tour .dots i.on { background: var(--beam); }
+.tour .tip.beside .arrow { top: 50%; left: auto; right: -7px; margin: -6px 0 0; rotate: 135deg; }

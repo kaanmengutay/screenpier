@@ -1,0 +1,262 @@
+/* Page that phones and tablets open. */
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  color: #8b91a3;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+#retry {
+  font: 600 15px system-ui, sans-serif;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #09090b;
+}
+#code {
+  margin: 4px 0 0;
+  padding: 14px 20px 14px 32px;
+  border-radius: 14px;
+  background: #fff;
+  color: #0b0b0c;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  font-variant-numeric: tabular-nums;
+}
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[hidden] {
+  display: none !important;
+}
+/* The picture and the toolbar rotate together. */
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fafafa;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#stage.turned {
+  inset: auto;
+  top: 0;
+  left: 100vw;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: top left;
+  transform: rotate(90deg);
+}
+#stage.fill video { object-fit: cover; }
+#stage button {
+  font: 600 11px system-ui, sans-serif;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#stage svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The toolbar has three styles; `data-bar` on #stage says which. */
+#bar, #info, #unlock, #line { position: absolute; transition: opacity 0.2s, visibility 0.2s; }
+#stage:not(.open) :is(#bar, #info), #stage:not(.peek) #unlock { opacity: 0; visibility: hidden; }
+#bar {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgb(19 19 22 / 0.92);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+#bar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 66px;
+  height: 52px;
+  border-radius: 12px;
+}
+#bar button:active { background: rgb(91 140 255 / 0.25); }
+#info {
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.65);
+  font-size: 12px;
+  pointer-events: none;
+}
+#info b { display: none; }
+/* A: pill at the bottom centre. B: below the picture in portrait, at the side in landscape. */
+[data-bar="a"] #bar, [data-bar="b"] #bar {
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+[data-bar="b"].side #bar {
+  flex-direction: column;
+  left: auto;
+  right: calc(8px + env(safe-area-inset-right));
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+}
+/* So that four buttons fit on top of each other in landscape. */
+[data-bar="b"].side #bar button { width: 56px; height: min(62px, 20vh); }
+/* C: info and buttons at the top. */
+[data-bar="c"] #bar {
+  top: 0;
+  left: 0;
+  right: 0;
+  justify-content: flex-end;
+  padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 14px;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(rgb(0 0 0 / 0.9) 60%, transparent);
+}
+[data-bar="c"] #info {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
+  background: none;
+  padding: 0;
+  z-index: 1;
+  text-align: left;
+}
+[data-bar="c"] #info b { display: block; color: #fafafa; }
+@media (orientation: portrait) {
+  [data-bar="c"]:not(.turned) #bar { justify-content: center; padding-top: calc(48px + env(safe-area-inset-top)); }
+  [data-bar="c"]:not(.turned) #info { left: 0; right: 0; text-align: center; }
+}
+/* In portrait, bar B sits right below the picture. */
+#stage[data-bar="b"]:not(.side) #bar { top: var(--under); bottom: auto; }
+#stage:is([data-bar="a"], [data-bar="b"]):not(.side) #info {
+  top: calc(12px + env(safe-area-inset-top));
+  bottom: auto;
+}
+#line { display: none; border-radius: 2px; background: rgb(255 255 255 / 0.35); pointer-events: none; }
+[data-bar="b"]:not(.open, .locked) #line {
+  display: block;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 4px;
+  width: 44px;
+  height: 3px;
+}
+[data-bar="b"].side:not(.open, .locked) #line {
+  left: auto;
+  right: 4px;
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+  width: 3px;
+  height: 44px;
+}
+#unlock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#hint { padding: 8px 12px; border-radius: 10px; background: rgb(0 0 0 / 0.8); }
+#key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+}
+#stage #key { background: rgb(19 19 22 / 0.95); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15); }
+[data-bar="a"] #unlock {
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  flex-direction: column-reverse;
+  white-space: nowrap;
+}
+/* Ring that fills for as long as the button has to be held. */
+#stage[data-bar="a"] #key { border: 3px solid transparent; }
+#stage[data-bar="a"] #key.holding {
+  background: linear-gradient(#131316, #131316) padding-box,
+    conic-gradient(#5b8cff var(--turn), rgb(255 255 255 / 0.15) 0) border-box;
+  animation: hold 1s linear forwards;
+}
+@property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes hold { to { --turn: 360deg; } }
+[data-bar="b"] #unlock {
+  right: calc(10px + env(safe-area-inset-right));
+  top: 50%;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+#stage[data-bar="b"] #key { background: #5b8cff; color: #0a0a0a; }
+[data-bar="c"] #unlock {
+  top: calc(10px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 6px 6px 16px;
+  border-radius: 30px;
+  background: rgb(19 19 22 / 0.95);
+  white-space: nowrap;
+}
+[data-bar="c"] #hint { padding: 0; background: none; }
+#stage[data-bar="c"] #key {
+  width: auto;
+  height: 44px;
+  padding: 0 18px;
+  background: #fafafa;
+  color: #09090b;
+  font-size: 13px;
+}
+[data-bar="c"] #key svg { display: none; }
+[data-bar="a"] #key span, [data-bar="b"] #key span { display: none; }
+#note {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(300px, 86%);
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 16px;
+  background: #131316;
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+#note.on { display: grid; }
+#note b, #note p { grid-column: 1 / -1; margin: 0; }
+#note p { color: #8b91a3; }
+#stage #note button { border-radius: 10px; font-size: 14px; background: #24242a; }
+#stage #note #yes { background: #fafafa; color: #09090b; }

@@ -1,0 +1,33 @@
+/* Source icon, status dot and approval signs in the tab. */
+.app {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 700 11px/1 var(--display);
+  color: #fff;
+}
+.app .ic { width: 12px; height: 12px; stroke-width: 1.8; }
+.app.big { width: 28px; height: 28px; border-radius: 7px; font-size: 15px; }
+.app.big .ic { width: 17px; height: 17px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot.wait { border: 2px solid var(--beam); }
+.dot.live { background: #2fc487; box-shadow: 0 0 0 3px rgb(47 196 135 / .24); }
+.dot.dead { background: #e2593c; border-radius: 2px; }
+.dot.ask { background: #f5b912; box-shadow: 0 0 0 3px rgb(245 185 18 / .25); }
+/* The tab title alternates between "Approval needed" and its own name. */
+.label.blink { display: grid; min-width: 0; text-align: left; }
+.label.blink > span { grid-area: 1 / 1; animation: blink 4s var(--delay) infinite; }
+.label.blink > span:first-child { color: #f5b912; font-weight: 600; }
+.label.blink > span:last-child { animation-delay: calc(var(--delay) - 2s); }
+@keyframes blink { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+/* A pinned or narrow tab has no text; the dot grows and pulses. */
+.tab.pinned .dot.ask, .tabs.tight .tab:not(.on) .dot.ask {
+  width: 10px;
+  height: 10px;
+  animation: beat 1.2s ease-in-out infinite;
+}
+@keyframes beat { 50% { box-shadow: 0 0 0 6px rgb(245 185 18 / .08); } }
