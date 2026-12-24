@@ -48,12 +48,22 @@ Ekran görüntülerinde örnek içerik kullanıldı.
 5. Çubuğu açmak için görüntüye dokun: tam ekran, döndür, doldur ve dokunma kilidi. 5 saniye sonra yeniden gizlenir.
 6. Yakınlaştırmak için iki parmağını aç (en çok %400), gezinmek için sürükle. Bilgisayarda fare tekerleğini kullan. Küçük harita 5 saniye sonra kaybolur, yakınlaştırma kalır.
 
+   *Yakınlaştırma 0.2.0 sürümüyle geliyor.*
+
+   ![Telefonda iki parmakla yakınlaştırma, köşede küçük harita](docs/images/tr/zoom.png)
+
 ### Bilgisayarı dokunarak kontrol etme
+
+*0.2.0 sürümüyle geliyor.*
 
 Sen izin verene kadar kapalıdır ve aynı anda tek cihaz kontrol edebilir. Bütün bir monitörü paylaşırken çalışır, tek pencerede çalışmaz.
 
 1. Diğer cihazın çubuğunda **Kontrol**'e veya bilgisayarda cihazın yanındaki el simgesine bas.
 2. Bilgisayarda **Kontrole izin ver**'e bas.
+
+![Telefon kontrol istiyor, bilgisayarda soru çıkıyor](docs/images/tr/allow.png)
+
+![Telefonda dokunulan yere bilgisayar tıklıyor, altta dört parmak hareketi](docs/images/tr/touch.png)
 
 | Diğer cihazda | Bilgisayarda |
 |---|---|

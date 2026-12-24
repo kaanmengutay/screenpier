@@ -104,5 +104,27 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 4. If users can notice the change, it has a line in `docs/releases/next.md`. Do not raise the
    version, tag or publish unless the owner asks; [docs/versioning.md](docs/versioning.md)
    says which number goes up.
-5. No personal data in the commit: real IP addresses, e-mail addresses, user folders,
-   screenshots of a real desktop, keys or certificates.
+5. No personal data in the commit; see below.
+
+## Before every commit
+
+The repository is public, and what is pushed stays readable even if a later commit deletes
+it. So check for personal data **before** each commit, and remove what you find:
+
+1. Stage the files by name and read `git diff --cached`, new files and pictures included.
+2. Search the added lines for:
+   - names, e-mail addresses, phone numbers, and account names other than the repository owner's
+   - names of computers, Wi-Fi networks, monitors and devices
+   - real IP and MAC addresses, and addresses of sessions
+   - user folders such as `C:\Users\<name>` or `/home/<name>`
+   - passwords, tokens, keys, certificates, `.env` files and logs
+   - screenshots that show a real desktop, open windows or notifications
+3. Remove it, or put an example in its place: `192.0.2.10` for an IP address, `<name>` for a
+   person, a drawn or empty desktop for a screenshot. Then stage and search again.
+4. Check that `git config user.email` is a GitHub `noreply` address.
+5. Say in your report what you searched for, what you found and what you removed. Do not
+   repeat a secret there.
+
+If you are not sure whether something is personal, ask before you commit. If something
+personal or secret is already pushed, stop and tell the owner at once: a pushed key or
+password has to be replaced, and only the owner decides about rewriting the history.

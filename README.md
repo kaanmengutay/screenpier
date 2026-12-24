@@ -48,12 +48,22 @@ The screenshots use sample content.
 5. Tap the picture to show the toolbar: full screen, rotate, fill and touch lock. It hides again after 5 seconds.
 6. Spread two fingers to zoom in, up to 400%, and drag to move around. On a computer, use the mouse wheel. The small map goes away after 5 seconds; the zoom stays.
 
+   *Zoom comes with version 0.2.0.*
+
+   ![Two fingers zooming in on a phone, with the small map in the corner](docs/images/zoom.png)
+
 ### Controlling the computer by touch
+
+*Comes with version 0.2.0.*
 
 This is off until you allow it, for one device at a time. It works when you share a whole monitor, not a single window.
 
 1. Press **Control** in the toolbar of the other device, or the hand next to the device on the computer.
 2. Press **Allow control** on the computer.
+
+![The phone asks for control, and the computer shows the question](docs/images/allow.png)
+
+![A tap on the phone clicks the same spot on the computer, with the four touch gestures below](docs/images/touch.png)
 
 | On the other device | On the computer |
 |---|---|
