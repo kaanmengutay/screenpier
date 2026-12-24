@@ -14,8 +14,6 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 
 ### Hearing the computer on the other device
 
-*Comes with version 0.2.0.*
-
 At first, no sound is sent. Press the sound button below the picture on the computer and choose where the sound should come out:
 
 | Choice | What happens |
@@ -33,8 +31,6 @@ When you share a window, only the sound of that program is sent. When you share 
 The computer's sound comes back when the last device turns its own off or leaves, when you stop sharing, and when you quit ScreenPier. If the app or the computer stops unexpectedly, it comes back the next time ScreenPier starts.
 
 ### Using the other device as a microphone
-
-*Comes with version 0.2.0.*
 
 Programs such as Discord or Zoom can use the microphone of your phone or tablet. This needs two things:
 
@@ -96,13 +92,9 @@ The screenshots use sample content.
 5. Tap the picture to show the toolbar: full screen, rotate, fill and touch lock. It hides again after 5 seconds.
 6. Spread two fingers to zoom in, up to 400%, and drag to move around. On a computer, use the mouse wheel. The small map goes away after 5 seconds; the zoom stays.
 
-   *Zoom comes with version 0.2.0.*
-
    ![Two fingers zooming in on a phone, with the small map in the corner](docs/images/zoom.png)
 
 ### Controlling the computer by touch
-
-*Comes with version 0.2.0.*
 
 This is off until you allow it, for one device at a time. It works when you share a whole monitor, not a single window.
 
@@ -246,7 +238,7 @@ Each update is signed with a key that only the maintainer has. The app refuses a
 Download ScreenPier only from this repository's [Releases](https://github.com/kaanmengutay/screenpier/releases) page. Each release has a `SHA256SUMS.txt`. In PowerShell, this must print the same value:
 
 ```powershell
-Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
+Get-FileHash .\ScreenPier_0.2.0_x64-setup.exe
 ```
 
 This shows that the file is the one on the release page. If you would rather not trust a ready-made file, [build it from source](#building-from-source).

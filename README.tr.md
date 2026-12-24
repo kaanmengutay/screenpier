@@ -14,8 +14,6 @@ Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğin
 
 ### Bilgisayarın sesini diğer cihazdan duyma
 
-*0.2.0 sürümüyle geliyor.*
-
 Başta hiç ses gönderilmez. Bilgisayarda görüntünün altındaki ses düğmesine bas ve sesin nereden çıkacağını seç:
 
 | Seçenek | Ne olur |
@@ -33,8 +31,6 @@ Pencere paylaşırken yalnızca o programın sesi gider. Monitör paylaşırken 
 Son cihaz sesini kapatınca veya ayrılınca, paylaşımı durdurunca ve ScreenPier'dan çıkınca bilgisayarın sesi geri gelir. Uygulama veya bilgisayar beklenmedik şekilde kapanırsa ses, ScreenPier bir sonraki açılışında geri gelir.
 
 ### Diğer cihazı mikrofon olarak kullanma
-
-*0.2.0 sürümüyle geliyor.*
 
 Discord veya Zoom gibi programlar telefonunun ya da tabletinin mikrofonunu kullanabilir. İki şey gerekir:
 
@@ -96,13 +92,9 @@ Ekran görüntülerinde örnek içerik kullanıldı.
 5. Çubuğu açmak için görüntüye dokun: tam ekran, döndür, doldur ve dokunma kilidi. 5 saniye sonra yeniden gizlenir.
 6. Yakınlaştırmak için iki parmağını aç (en çok %400), gezinmek için sürükle. Bilgisayarda fare tekerleğini kullan. Küçük harita 5 saniye sonra kaybolur, yakınlaştırma kalır.
 
-   *Yakınlaştırma 0.2.0 sürümüyle geliyor.*
-
    ![Telefonda iki parmakla yakınlaştırma, köşede küçük harita](docs/images/tr/zoom.png)
 
 ### Bilgisayarı dokunarak kontrol etme
-
-*0.2.0 sürümüyle geliyor.*
 
 Sen izin verene kadar kapalıdır ve aynı anda tek cihaz kontrol edebilir. Bütün bir monitörü paylaşırken çalışır, tek pencerede çalışmaz.
 
@@ -246,7 +238,7 @@ Her güncelleme, yalnızca projenin sahibinde bulunan bir anahtarla imzalanır. 
 ScreenPier'ı yalnızca bu deponun [Releases](https://github.com/kaanmengutay/screenpier/releases) sayfasından indir. Her sürümde bir `SHA256SUMS.txt` dosyası bulunur. PowerShell'de şu komut aynı değeri göstermelidir:
 
 ```powershell
-Get-FileHash .\ScreenPier_0.1.0_x64-setup.exe
+Get-FileHash .\ScreenPier_0.2.0_x64-setup.exe
 ```
 
 Bu, dosyanın sürüm sayfasındaki dosya olduğunu gösterir. Hazır bir dosyaya güvenmek istemezsen [kaynaktan derle](#kaynaktan-derleme).

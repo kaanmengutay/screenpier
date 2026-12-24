@@ -1,6 +1,6 @@
 [package]
 name = "screenpier"
-version = "0.1.0"
+version = "0.2.0"
 description = "Show your computer screen on a tablet, phone or another computer"
 license = "MIT"
 authors = ["kaanmengutay"]

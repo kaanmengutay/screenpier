@@ -16,7 +16,6 @@ unknown publisher.
 ## Steps
 
 1. Pick the number with [versioning.md](versioning.md) and run `npm run bump <version>`.
-   Version 0.1.0 is already set.
 2. Read through `docs/releases/<version>.md`. People see this text, as plain text, before
    they update. It must name changes to what the app stores or connects to.
 3. Run the scenarios in [test-scenarios.md](test-scenarios.md), including J and K.
