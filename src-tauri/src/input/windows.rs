@@ -2,10 +2,14 @@ use super::{Button, Input, pixel};
 use windows::Win32::Foundation::RECT;
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, HMONITOR, MONITORINFO};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    INPUT, INPUT_0, INPUT_MOUSE, MOUSE_EVENT_FLAGS, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_HWHEEL,
-    MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP, MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP,
-    MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK,
-    MOUSEEVENTF_WHEEL, MOUSEINPUT, SendInput,
+    INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBD_EVENT_FLAGS, KEYBDINPUT,
+    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE, MAPVK_VK_TO_VSC, MOUSE_EVENT_FLAGS,
+    MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP,
+    MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_MOVE, MOUSEEVENTF_RIGHTDOWN,
+    MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_VIRTUALDESK, MOUSEEVENTF_WHEEL, MOUSEINPUT, MapVirtualKeyW,
+    SendInput, VIRTUAL_KEY, VK_BACK, VK_CONTROL, VK_DELETE, VK_DOWN, VK_END, VK_ESCAPE, VK_F1,
+    VK_HOME, VK_INSERT, VK_LEFT, VK_LWIN, VK_MENU, VK_NEXT, VK_PRIOR, VK_RETURN, VK_RIGHT,
+    VK_SHIFT, VK_SPACE, VK_TAB, VK_UP, VkKeyScanW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON, SM_XVIRTUALSCREEN,
@@ -17,6 +21,8 @@ use windows_capture::monitor::Monitor;
 const WHEEL_PER_PIXEL: f64 = 1.2;
 /// Longest scroll in one message, in wheel units.
 const MAX_WHEEL: f64 = 2400.0;
+/// Longest text in one message, in characters.
+const MAX_TEXT: usize = 1000;
 
 /// The shared monitor. Only monitors can be controlled: another window could lie over a
 /// shared window, and the click would go there unseen.
@@ -47,7 +53,7 @@ impl Screen {
     }
 }
 
-/// The mouse, as moved by one device. Lets go of a held button when dropped.
+/// The mouse and keyboard, as used by one device. Lets go of a held button when dropped.
 pub struct Pointer {
     screen: Screen,
     held: Option<Button>,
@@ -98,6 +104,26 @@ impl Pointer {
                     // The horizontal wheel turns the other way.
                     send(MOUSEEVENTF_HWHEEL, 0, 0, -right);
                 }
+            }
+            Input::Text { text } => type_text(&text),
+            Input::Key {
+                key,
+                ctrl,
+                alt,
+                shift,
+                win,
+            } => {
+                let Some((code, shifted)) = key_code(&key) else {
+                    return;
+                };
+                let with = [
+                    (ctrl, VK_CONTROL),
+                    (alt, VK_MENU),
+                    (shift || shifted, VK_SHIFT),
+                    (win, VK_LWIN),
+                ];
+                let with: Vec<_> = with.iter().filter(|key| key.0).map(|key| key.1).collect();
+                press(&with, code);
             }
         }
     }
@@ -165,4 +191,127 @@ fn send(flags: MOUSE_EVENT_FLAGS, dx: i32, dy: i32, wheel: i32) {
         },
     };
     unsafe { SendInput(&[input], size_of::<INPUT>() as i32) };
+}
+
+/// The key for a name of the browser, and whether Shift belongs to it.
+fn key_code(name: &str) -> Option<(VIRTUAL_KEY, bool)> {
+    let key = match name {
+        "Enter" => VK_RETURN,
+        "Backspace" => VK_BACK,
+        "Tab" => VK_TAB,
+        "Escape" => VK_ESCAPE,
+        "Delete" => VK_DELETE,
+        "Insert" => VK_INSERT,
+        "Home" => VK_HOME,
+        "End" => VK_END,
+        "PageUp" => VK_PRIOR,
+        "PageDown" => VK_NEXT,
+        "ArrowLeft" => VK_LEFT,
+        "ArrowUp" => VK_UP,
+        "ArrowRight" => VK_RIGHT,
+        "ArrowDown" => VK_DOWN,
+        "Meta" => VK_LWIN,
+        " " => VK_SPACE,
+        _ => return character_code(name),
+    };
+    Some((key, false))
+}
+
+/// F1 to F12, or the key that has this character.
+fn character_code(name: &str) -> Option<(VIRTUAL_KEY, bool)> {
+    if let Some(number) = name.strip_prefix('F').and_then(|n| n.parse::<u16>().ok()) {
+        return (1..=12)
+            .contains(&number)
+            .then(|| (VIRTUAL_KEY(VK_F1.0 + number - 1), false));
+    }
+    let mut units = name.encode_utf16();
+    let (Some(unit), None) = (units.next(), units.next()) else {
+        return None;
+    };
+    // Shortcuts such as Ctrl+I must not depend on the keyboard layout.
+    if let Some(letter) = u8::try_from(unit).ok().filter(u8::is_ascii_alphanumeric) {
+        let key = VIRTUAL_KEY(letter.to_ascii_uppercase().into());
+        return Some((key, false));
+    }
+    let [key, with] = unsafe { VkKeyScanW(unit) }.to_le_bytes();
+    // No key, or one that needs more than Shift.
+    (with <= 1).then_some((VIRTUAL_KEY(key.into()), with == 1))
+}
+
+/// Goes to the program in use, in any alphabet and whatever the keyboard layout.
+fn type_text(text: &str) {
+    let mut inputs = Vec::new();
+    for character in text.chars().take(MAX_TEXT) {
+        match character {
+            '\n' => inputs.extend(press_and_release(VK_RETURN)),
+            '\t' => inputs.extend(press_and_release(VK_TAB)),
+            _ if character.is_control() => {}
+            _ => {
+                for unit in character.encode_utf16(&mut [0; 2]) {
+                    let key = |flags| keyboard(VIRTUAL_KEY(0), *unit, KEYEVENTF_UNICODE | flags);
+                    inputs.extend([key(KEYBD_EVENT_FLAGS(0)), key(KEYEVENTF_KEYUP)]);
+                }
+            }
+        }
+    }
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+}
+
+fn press(with: &[VIRTUAL_KEY], key: VIRTUAL_KEY) {
+    let mut inputs: Vec<_> = with.iter().map(|key| key_input(*key, true)).collect();
+    inputs.extend(press_and_release(key));
+    inputs.extend(with.iter().rev().map(|key| key_input(*key, false)));
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) };
+}
+
+fn press_and_release(key: VIRTUAL_KEY) -> [INPUT; 2] {
+    [key_input(key, true), key_input(key, false)]
+}
+
+fn key_input(key: VIRTUAL_KEY, down: bool) -> INPUT {
+    // Without this, Windows takes them for keys of the number pad.
+    let extended = [
+        VK_DELETE, VK_INSERT, VK_HOME, VK_END, VK_PRIOR, VK_NEXT, VK_LEFT, VK_UP, VK_RIGHT,
+        VK_DOWN, VK_LWIN,
+    ];
+    let mut flags = KEYBD_EVENT_FLAGS(0);
+    if extended.contains(&key) {
+        flags |= KEYEVENTF_EXTENDEDKEY;
+    }
+    if !down {
+        flags |= KEYEVENTF_KEYUP;
+    }
+    // Some programs read the position of the key instead of its name.
+    let position = unsafe { MapVirtualKeyW(key.0.into(), MAPVK_VK_TO_VSC) };
+    keyboard(key, position as u16, flags)
+}
+
+fn keyboard(key: VIRTUAL_KEY, scan: u16, flags: KEYBD_EVENT_FLAGS) -> INPUT {
+    INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: key,
+                wScan: scan,
+                dwFlags: flags,
+                ..Default::default()
+            },
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn key_names_become_keys() {
+        assert_eq!(key_code("ArrowLeft"), Some((VK_LEFT, false)));
+        assert_eq!(key_code("F12"), Some((VIRTUAL_KEY(VK_F1.0 + 11), false)));
+        assert_eq!(key_code("c"), Some((VIRTUAL_KEY(b'C'.into()), false)));
+        assert_eq!(key_code("F"), Some((VIRTUAL_KEY(b'F'.into()), false)));
+        for unknown in ["", "F0", "F13", "Power", "ab"] {
+            assert_eq!(key_code(unknown), None, "{unknown}");
+        }
+    }
 }

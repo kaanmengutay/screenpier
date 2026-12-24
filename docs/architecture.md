@@ -41,7 +41,7 @@ flowchart LR
 | `tls.rs` | Self-signed certificate for secure mode |
 | `capture/` | Screen capture; `gpu.rs` keeps, scales and converts the latest frame |
 | `video/` | Hardware H.264 encoding and the `Hub` that shares it between phones |
-| `input/` | Turns the messages of a device in control into mouse input |
+| `input/` | Turns the messages of a device in control into mouse and keyboard input |
 | `preview.rs` | JPEG for the window |
 | `tray.rs` | System tray, hiding and showing the window |
 | `update.rs` | Looks for a new version and installs it |
@@ -75,7 +75,7 @@ JSON over the WebSocket; `viewer/mod.rs` on one side, `viewer.js` on the other.
 | `state` | computer | `live`: whether the source is still open |
 | `control` | phone | `wanted`: ask for control, or give it back |
 | `control` | computer | `state`: `off`, `asking` or `on`; `possible`: whether this source can be controlled |
-| `input` | phone | `action`: `move`, `down`, `up` or `scroll`, with a place from 0 to 1. Ignored unless control is `on` |
+| `input` | phone | `action`: `move`, `down`, `up` or `scroll`, with a place from 0 to 1; `text` with characters; or `key` with a name and `ctrl`, `alt`, `shift`, `win`. Ignored unless control is `on` |
 | `bar` | computer | `style`: toolbar `a`, `b` or `c` |
 | `rejected` | computer | Denied or too many requests; the connection closes |
 | `disconnected` | computer | Disconnected there, not blocked; the connection closes |
@@ -125,9 +125,10 @@ count is written to the page directly, so it does not cause a redraw every secon
 - If a shared window changes size and then nothing in it moves, the phone can keep the
   old picture until something moves. The `windows-capture` library drops the frame in
   which the size changed and waits for the next one.
-- The phone can move the mouse but not type, and only on a shared monitor: over a shared
-  window, another one could lie on top and get the click. There is no sound.
-- Windows ignores the phone's clicks over programs that run as administrator and on the
+- The phone can control only a shared monitor: over a shared window, another one could lie
+  on top and get the click. Text goes to the program in use, whatever monitor it is on.
+- There is no sound.
+- Windows ignores the phone's clicks and keys over programs that run as administrator and on the
   administrator permission screen.
 - iPhone browsers cannot make a page full screen; the video's own player opens instead.
 - The screen stays on only in secure mode, because browsers allow that only over HTTPS.

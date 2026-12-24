@@ -206,6 +206,7 @@ function labels() {
     asking: t("Soruluyor", "Asking"),
     on: t("Bırak", "Release"),
   }[control]);
+  set("type", t("Klavye", "Keyboard"));
   el("hint").textContent = {
     a: t("Açmak için basılı tut", "Hold to unlock"),
     b: t("Açmak için yukarı kaydır", "Swipe up to unlock"),
@@ -299,6 +300,7 @@ stage.addEventListener("click", (event) => {
   if (button.id === "fit") save("fill", stage.classList.toggle("fill"));
   if (button.id === "lock") lock(true);
   if (button.id === "control") askControl();
+  if (button.id === "type") startTyping();
   if (button.id === "full") {
     if (fullscreen()) exitFullscreen();
     else if (enter) enter.call(root);
@@ -378,6 +380,7 @@ function draw() {
 
 // The spot at `at` stays under the finger. Without it, the middle of the stage does.
 function zoomTo(next, at = { x: stage.clientWidth / 2, y: stage.clientHeight / 2 }) {
+  aimed = false;
   next = clamp(next, 1, MAX_ZOOM);
   const x = at.x - stage.clientWidth / 2;
   const y = at.y - stage.clientHeight / 2;
@@ -386,6 +389,13 @@ function zoomTo(next, at = { x: stage.clientWidth / 2, y: stage.clientHeight / 2
   zoom = next;
   draw();
   showMap();
+}
+
+// Puts this part of the picture in the middle, as far as its edges allow.
+function lookAt({ x, y }) {
+  const { width, height } = measure();
+  pan = { x: width * (0.5 - x), y: height * (0.5 - y) };
+  draw();
 }
 
 function grip() {
@@ -471,8 +481,9 @@ const controlling = () =>
   control === "on" && !stage.classList.contains("locked") && !note.classList.contains("on");
 
 let tellTimer;
-function tell(text) {
+function tell(text, warning = false) {
   el("tell").textContent = text;
+  el("tell").classList.toggle("warning", warning);
   stage.classList.add("telling");
   clearTimeout(tellTimer);
   tellTimer = setTimeout(() => stage.classList.remove("telling"), 5000);
@@ -495,7 +506,12 @@ function setControl(state, possible) {
   if (state === "on") {
     fingers.clear();
     open(false);
-    tell(t("Dokun: tıkla · Basılı tut: sağ tıkla · İki parmak: kaydır", "Tap: click · Hold: right-click · Two fingers: scroll"));
+    warned = false;
+    tell(
+      hasTouch
+        ? t("Dokun: tıkla · Basılı tut: sağ tıkla · İki parmak: kaydır", "Tap: click · Hold: right-click · Two fingers: scroll")
+        : t("Faren ve klavyen artık bilgisayarı kontrol ediyor", "Your mouse and keyboard now control the computer"),
+    );
   } else if (before === "on" && possible) {
     tell(t("Kontrol kapandı", "Control has ended"));
   } else if (before === "asking" && state === "off" && asked) {
@@ -524,6 +540,9 @@ function hold(action, at, button) {
   holdBeat = setInterval(() => send({ type: "input", action: "move", x: at.x, y: at.y }), 1000);
 }
 function press(at, button) {
+  lastSpot = at;
+  // The next text starts at another place.
+  if (typing) emptyField();
   input("down", at, { button });
   input("up");
 }
@@ -533,6 +552,7 @@ function letGo() {
   clearTimeout(pressTimer);
   if (gesture?.kind === "drag") input("up");
   gesture = undefined;
+  stopTyping();
 }
 
 function ring({ x, y }) {
@@ -641,9 +661,282 @@ function controlUp(cancelled) {
 }
 
 stage.addEventListener("contextmenu", (event) => event.preventDefault());
+// Otherwise a touch on the picture closes the phone's keyboard.
+stage.addEventListener("mousedown", (event) => {
+  if (typing) event.preventDefault();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) letGo();
 });
+
+/* ---------- Typing on the computer ---------- */
+
+// A phone types into a hidden field, which opens its own keyboard; what changes there is
+// sent. A computer needs no field: its keys are sent as they are pressed.
+
+const hasTouch = matchMedia("(any-pointer: coarse)").matches;
+const apple = /Mac|iPhone|iPad/.test(navigator.platform);
+const keys = el("keys");
+const field = el("field");
+/** Something to delete, because a phone does not report Backspace in an empty field. */
+const FILLING = "_".repeat(60);
+/** Longest text in one message; the computer reads at most `MAX_TEXT` in windows.rs. */
+const TEXT_LIMIT = 500;
+
+/** The keyboard is open. */
+let typing = false;
+/** Zoom from before typing, and the lowest height seen: the phone's keyboard was open then. */
+let earlier;
+let lowest;
+/** The picture follows `lastSpot` until the user moves it. */
+let aimed = false;
+/** The last place that was clicked; the text probably goes there. */
+let lastSpot = { x: 0.5, y: 0.5 };
+/** What the field held at the last look. */
+let known = "";
+/** Ctrl, Alt or Win, tapped and waiting for the next key. */
+const waiting = new Set();
+/** The second row: "ctrl", "alt", "win", "arrows" or nothing. */
+let extra = "";
+/** The warning about the unencrypted connection was shown to this controller. */
+let warned = false;
+
+const arrow = (path) => `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+const ROW = [
+  ["Escape", "Esc"],
+  ["Tab", "Tab"],
+  ["ctrl", "Ctrl"],
+  ["alt", "Alt"],
+  ["win", '<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="currentColor" stroke="none"/></svg>', "Windows"],
+  ["arrows", arrow("M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5"), t("Oklar", "Arrows")],
+  ["done", '<svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="11" rx="2.5"/><path d="M7 7.5h.01M12 7.5h.01M17 7.5h.01M9 11h6M9.5 18.5L12 21l2.5-2.5"/></svg>', t("Klavyeyi kapat", "Close the keyboard")],
+];
+// Key, name, and the key as printed next to the name.
+const EXTRAS = {
+  ctrl: [
+    ["c", t("Kopyala", "Copy"), "C"],
+    ["v", t("Yapıştır", "Paste"), "V"],
+    ["x", t("Kes", "Cut"), "X"],
+    ["z", t("Geri al", "Undo"), "Z"],
+    ["y", t("Yinele", "Redo"), "Y"],
+    ["a", t("Tümünü seç", "Select all"), "A"],
+    ["f", t("Bul", "Find"), "F"],
+    ["s", t("Kaydet", "Save"), "S"],
+  ],
+  alt: [
+    ["Tab", t("Pencere değiştir", "Switch window"), "Tab"],
+    ["F4", t("Pencereyi kapat", "Close window"), "F4"],
+  ],
+  win: [
+    ["Meta", t("Başlat", "Start"), ""],
+    ["d", t("Masaüstü", "Desktop"), "D"],
+    ["e", t("Dosyalar", "Files"), "E"],
+    ["Tab", t("Tüm pencereler", "All windows"), "Tab"],
+  ],
+  arrows: [
+    ["Home", "Home"],
+    ["ArrowLeft", arrow("M19 12H5M11 6l-6 6 6 6"), t("Sol", "Left")],
+    ["ArrowUp", arrow("M12 19V5M6 11l6-6 6 6"), t("Yukarı", "Up")],
+    ["ArrowDown", arrow("M12 5v14M6 13l6 6 6-6"), t("Aşağı", "Down")],
+    ["ArrowRight", arrow("M5 12h14M13 6l6 6-6 6"), t("Sağ", "Right")],
+    ["End", "End"],
+    ["Delete", "Del"],
+  ],
+};
+
+el("row").innerHTML = ROW.map(
+  ([name, label, spoken]) =>
+    `<button type="button" ${name === "done" ? 'id="done"' : `data-key="${name}"`} ${spoken ? `aria-label="${spoken}"` : ""}>${label}</button>`,
+).join("");
+
+function drawKeys() {
+  const named = extra && extra !== "arrows";
+  // A button that is being held must not be replaced.
+  if (el("extra").dataset.shown !== extra) {
+    el("extra").dataset.shown = extra;
+    el("extra").innerHTML = (EXTRAS[extra] ?? [])
+      .map(([name, label, more]) =>
+        named
+          ? `<button type="button" class="named" data-key="${name}">${label}${more ? `<small>${more}</small>` : ""}</button>`
+          : `<button type="button" data-key="${name}" ${more ? `aria-label="${more}"` : ""}>${label}</button>`,
+      )
+      .join("");
+    el("extra").scrollLeft = 0;
+  }
+  for (const button of el("row").children) {
+    const on = waiting.has(button.dataset.key) || extra === button.dataset.key;
+    button.classList.toggle("on", on);
+  }
+  fitTyping();
+}
+
+function warnOnce() {
+  if (warned || location.protocol === "https:") return;
+  warned = true;
+  tell(t("Şifre yazma: bu bağlantı şifreli değil", "Do not type passwords: this connection is not encrypted"), true);
+}
+
+function sendText(text) {
+  const characters = Array.from(text);
+  for (let at = 0; at < characters.length; at += TEXT_LIMIT) {
+    send({ type: "input", action: "text", text: characters.slice(at, at + TEXT_LIMIT).join("") });
+  }
+}
+// Together with the keys that were tapped before it.
+function sendKey(name, held = {}) {
+  const tapped = Object.fromEntries([...waiting].map((key) => [key, true]));
+  // "Meta" is the Windows key itself.
+  if (name === "Meta") delete tapped.win;
+  send({ type: "input", action: "key", key: name, ...tapped, ...held });
+  if (!waiting.size) return;
+  waiting.clear();
+  if (extra !== "arrows") extra = "";
+  drawKeys();
+}
+
+function emptyField() {
+  field.value = known = FILLING;
+  field.setSelectionRange(FILLING.length, FILLING.length);
+}
+
+// The phone also corrects words and types whole ones, so only the difference counts.
+field.addEventListener("input", (event) => {
+  if (!typing || !controlling()) return emptyField();
+  const before = Array.from(known);
+  const after = Array.from(field.value);
+  known = field.value;
+  let same = 0;
+  while (same < before.length && before[same] === after[same]) same++;
+  for (let left = before.length - same; left > 0; left--) sendKey("Backspace");
+  const added = after.slice(same);
+  if (added.length && waiting.size) sendKey(added.shift());
+  if (added.length) sendText(added.join(""));
+  const used = after.length < 20 || after.length > 400 || added.includes("\n");
+  if (used && !event.isComposing) emptyField();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (!controlling() || event.isComposing || event.keyCode === 229) return;
+  const { key, shiftKey: shift } = event;
+  const character = Array.from(key).length === 1;
+  // AltGr reaches Windows browsers as Ctrl + Alt, and Option types characters on a Mac.
+  const altGr = event.getModifierState("AltGraph") || (event.ctrlKey && event.altKey && character);
+  const ctrl = (event.ctrlKey || (apple && event.metaKey)) && !altGr;
+  const alt = event.altKey && !altGr && !(apple && character);
+  const win = event.metaKey && !apple;
+  const chord = ctrl || alt || win;
+  if (typing && !chord && (character || key === "Backspace")) return;
+  // Leaves full screen, or is not a key that the computer knows.
+  if (key === "F11" || (!character && !/^(Enter|Backspace|Tab|Escape|Delete|Insert|Home|End|Page(Up|Down)|Arrow(Left|Up|Right|Down)|F\d+)$/.test(key))) return;
+  event.preventDefault();
+  if (!typing) warnOnce();
+  if (character && !chord) return sendText(key);
+  sendKey(key, { ctrl: ctrl || waiting.has("ctrl"), alt: alt || waiting.has("alt"), win: win || waiting.has("win"), shift });
+  if (typing) emptyField();
+});
+
+// Leaves the space above the phone's keyboard to the picture.
+function fitTyping() {
+  if (!typing) return;
+  const { offsetTop, height, width } = visualViewport;
+  // The keyboard was closed with its own button.
+  if (lowest?.width === width && height > lowest.height + 120) return stopTyping();
+  lowest = { width, height: Math.min(height, lowest?.width === width ? lowest.height : height) };
+  const free = height - keys.offsetHeight;
+  keys.style.top = `${offsetTop + free}px`;
+  stage.style.top = `${offsetTop}px`;
+  stage.style.height = `${free}px`;
+  if (aimed) {
+    zoom = 1;
+    const { width: across, height: down } = measure();
+    zoom = clamp(Math.max(stage.clientWidth / across, stage.clientHeight / down, earlier.zoom), 1, MAX_ZOOM);
+    lookAt(lastSpot);
+  }
+  place();
+}
+visualViewport?.addEventListener("resize", fitTyping);
+visualViewport?.addEventListener("scroll", fitTyping);
+
+function startTyping() {
+  if (typing || !controlling()) return;
+  open(false);
+  hideMap();
+  typing = aimed = true;
+  lowest = undefined;
+  earlier = { zoom, pan, turned: stage.classList.contains("turned") };
+  // The phone's keyboard does not rotate with the page.
+  stage.classList.remove("turned");
+  stage.classList.add("typing");
+  keys.hidden = false;
+  emptyField();
+  drawKeys();
+  // The phone opens its keyboard only while it handles the touch.
+  field.focus({ preventScroll: true });
+  warned = false;
+  warnOnce();
+}
+
+function stopTyping() {
+  if (!typing) return;
+  typing = aimed = false;
+  stopRepeat();
+  waiting.clear();
+  extra = "";
+  keys.hidden = true;
+  field.blur();
+  stage.style.top = stage.style.height = "";
+  stage.classList.remove("typing");
+  stage.classList.toggle("turned", earlier.turned);
+  ({ zoom, pan } = earlier);
+  hideMap();
+  place();
+}
+field.addEventListener("blur", stopTyping);
+
+let repeatTimer;
+const stopRepeat = () => clearTimeout(repeatTimer);
+function tapKey(name) {
+  if (["ctrl", "alt", "win"].includes(name)) {
+    if (waiting.delete(name)) extra = "";
+    else {
+      waiting.add(name);
+      extra = name;
+    }
+    return drawKeys();
+  }
+  if (name === "arrows") {
+    extra = extra === name ? "" : name;
+    return drawKeys();
+  }
+  sendKey(name);
+  emptyField();
+}
+
+// The field must keep the focus, or the phone closes its keyboard.
+for (const type of ["pointerdown", "mousedown"]) {
+  keys.addEventListener(type, (event) => event.preventDefault());
+}
+keys.addEventListener("pointerdown", (event) => {
+  const name = event.target.closest("#extra button:not(.named)")?.dataset.key;
+  if (!name || event.button) return;
+  const again = (wait) => {
+    tapKey(name);
+    repeatTimer = setTimeout(again, wait, 60);
+  };
+  stopRepeat();
+  again(400);
+});
+for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+  keys.addEventListener(type, stopRepeat);
+}
+keys.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.id === "done") return stopTyping();
+  // The arrows already did their work when they were pressed.
+  if (button.matches("#row button, .named")) tapKey(button.dataset.key);
+});
+keys.addEventListener("contextmenu", (event) => event.preventDefault());
 
 /* ---------- Small map while zooming ---------- */
 
@@ -703,9 +996,8 @@ function follow(part, move) {
   part.addEventListener("pointermove", moved);
 }
 follow(mini, (x, y) => {
-  const { width, height } = measure();
-  pan = { x: width * (0.5 - x), y: height * (0.5 - y) };
-  draw();
+  aimed = false;
+  lookAt({ x, y });
   showMap();
 });
 follow(el("track"), (x) => zoomTo(1 + x * (MAX_ZOOM - 1)));

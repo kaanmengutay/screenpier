@@ -301,6 +301,13 @@ video {
 #stage.carrying #handle { right: auto; bottom: auto; justify-content: center; align-items: center; z-index: 1; }
 .carrying #handle[data-spot] span { border-radius: 14px; background: #1d2b52; box-shadow: 0 0 0 1px #5b8cff, 0 8px 24px rgb(0 0 0 / 0.5); scale: 1.15; }
 :is(.asking, .controls) #control { color: #7ea4ff; }
+/* Typing needs control, and a touch screen: a computer types with its own keyboard. */
+#stage:not(.controls) #type { display: none; }
+@media not (any-pointer: coarse) { #stage #type { display: none; } }
+/* Six buttons then have to fit. */
+@media (max-width: 420px) { #stage.controls:not(.turned) #bar button { font-size: 10px; } }
+[data-bar="b"].side.controls #bar button { height: min(62px, 14vh); }
+.typing #handle { visibility: hidden; }
 /* Short message at the top, about controlling the computer. */
 #tell {
   position: absolute;
@@ -320,6 +327,7 @@ video {
   pointer-events: none;
   transition: opacity 0.2s, visibility 0.2s;
 }
+#tell.warning { background: #3a2a08; color: #ffd37a; }
 #stage:not(.telling) #tell { opacity: 0; visibility: hidden; }
 /* Where a tap clicked. */
 #ring {
@@ -389,4 +397,69 @@ video {
   margin-left: -7px;
   border-radius: 50%;
   background: #fafafa;
+}
+/* Keys that a phone's keyboard does not have. */
+#keys {
+  position: fixed;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  padding: 7px calc(7px + env(safe-area-inset-right)) 7px calc(7px + env(safe-area-inset-left));
+  background: #121214;
+  box-shadow: 0 -1px rgb(255 255 255 / 0.1);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#row, #extra { display: flex; gap: 6px; }
+#extra:empty { display: none; }
+#extra { margin-bottom: 7px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+#keys button {
+  flex: 1 0 auto;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: #2a2a2f;
+  color: #fafafa;
+  font: 600 14px system-ui, sans-serif;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+#extra button { background: #1d2a55; color: #dbe4ff; }
+#extra button.named { padding: 0 13px; }
+#extra small { margin-left: 8px; font-size: 13px; color: #8fabff; }
+#keys button:active, #keys button.on { background: #3f6bff; color: #fff; }
+#keys #done:not(:active) { background: none; color: #a6a6ad; }
+#keys svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Only there to open the keyboard. A larger font keeps the iPhone from zooming in. */
+#field {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  font-size: 16px;
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  #keys { padding-top: 4px; padding-bottom: 4px; }
+  #keys button { height: 36px; }
+  #extra { margin-bottom: 4px; }
 }

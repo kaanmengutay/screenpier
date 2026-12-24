@@ -165,3 +165,13 @@ Share a monitor and watch from a device with a touch screen.
    middles of the sides are marked. Let go: it sits at the nearest one, also after reloading.
    In a new session it is at the right side again. Without control there is no handle.
 8. Share a window: neither the device nor the computer offers control.
+9. Tap a text field, then **Keyboard**: the device's keyboard opens, the picture sits above it
+   and zooms in on that place. With secure mode off, a warning about passwords appears.
+10. Type words, capitals, `ğışçöü`, an emoji and several lines; delete, also by holding; accept a
+    suggestion of the keyboard. The computer shows the same text.
+11. **Ctrl**, then Copy, Paste and Undo; **Ctrl**, then a letter of the keyboard; the Windows
+    key, then Start; the arrows, also held. A second tap on **Ctrl** cancels it.
+12. Close the keyboard with the last key, with its own button, and by pressing **Stop** on the
+    computer: the row goes away and the zoom from before is back. Try it in landscape and rotated.
+13. Watch from a computer: its keyboard types at once, including `@` and shortcuts, and stops
+    when control ends.

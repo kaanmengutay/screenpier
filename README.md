@@ -20,7 +20,7 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 - Join by scanning a QR code, or by opening the address in a browser
 - Toolbar on the watching device for full screen, rotate, fill and touch lock, in three styles
 - Zoom up to 400% with two fingers, with a small map that shows where you are
-- Control a shared monitor by touch, if you allow it: tap, right-click, drag and scroll
+- Control a shared monitor by touch, if you allow it: tap, right-click, drag, scroll and type
 - Every new device must be approved on the computer before it can watch
 - Connection history, and blocking or unblocking devices per session
 - Low-latency video over WebRTC, encoded with hardware H.264 at 30 or 60 fps
@@ -73,7 +73,13 @@ This is off until you allow it, for one device at a time. It works when you shar
 | Move two fingers the same way | Scroll |
 | Spread or pinch two fingers | Nothing; it only zooms the picture |
 
-A mouse works too, if the other device has one. Typing is not possible yet. While control is on, a small handle at the edge opens the toolbar; hold it to move it to a corner or the middle of a side.
+**Typing:** tap where the text should go, then press **Keyboard** in the toolbar. The device's own keyboard opens, and the picture zooms in on the place you tapped. The row above it has the keys a phone lacks. Tap **Ctrl**, **Alt** or the Windows key and then another key to press both; common shortcuts such as Copy and Paste appear by name. **Paste** uses what was copied on the computer. The text goes to the program in use on the computer, even if its window is on another monitor.
+
+On a computer, the mouse and keyboard work right away. Some shortcuts, such as Alt+Tab or Ctrl+W, stay with that computer or its browser.
+
+**Do not type passwords while secure mode is off:** the text is not encrypted then, and someone on the same network could read it. The device shows this warning too.
+
+While control is on, a small handle at the edge opens the toolbar; hold it to move it to a corner or the middle of a side.
 
 ScreenPier shows who is in control, with a button to stop it. Control also ends when the connection does, and then has to be allowed again. Programs that run as administrator, and the Windows permission screen, do not react to the other device.
 
@@ -150,7 +156,7 @@ The video is always encrypted by WebRTC. How the connection is set up depends on
 
 Either way, the computer asks you before a new device can watch. With secure mode off, that check does not stop someone who can sniff your network.
 
-A device needs a second permission to control the computer. It belongs to that one connection, so copying what the device sends is not enough to get it. But with secure mode off, someone on the same network who can change the traffic could send clicks through a connection that is in control. **Turn on secure mode before you allow control on a network you share with others.** Whoever is in control can do almost anything you can do with the mouse.
+A device needs a second permission to control the computer. It belongs to that one connection, so copying what the device sends is not enough to get it. But with secure mode off, someone on the same network can read what you type, and someone who can change the traffic could send clicks and keys through a connection that is in control. **Turn on secure mode before you allow control on a network you share with others.** Whoever is in control can do almost anything you can do with the mouse and keyboard.
 
 ## Transparency
 
@@ -171,7 +177,7 @@ The window is drawn by Microsoft Edge WebView2, a Windows component. If it is mi
 
 - It captures only the monitor or window you pick, and encodes video only while an approved device is watching. The window also shows you small previews of what can be shared; they stay on the computer.
 - It does not record, save pictures to disk, or capture sound.
-- Another device can move the mouse and click only after you allow it, one device at a time, and only while it stays connected. ScreenPier shows this the whole time, and you can stop it with one click.
+- Another device can use the mouse and keyboard only after you allow it, one device at a time, and only while it stays connected. ScreenPier shows this the whole time, and you can stop it with one click.
 - It runs without administrator rights. Only removing its firewall rule asks for them.
 - It does not start with Windows.
 - Connection history is kept in memory and is gone when the session ends.

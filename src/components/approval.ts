@@ -91,7 +91,7 @@ function controlCardHtml(session: Session, device: Device) {
       <div class="sheet" role="alertdialog" aria-label="${esc(title)}">
         <span class="emblem">${icon("hand")}</span>
         <h2>${esc(title)}</h2>
-        <p class="muted">${t("Bu ekranda tıklayabilir, sürükleyebilir ve kaydırabilir. İzin, bağlantı kopunca biter.", "It can click, drag and scroll on this screen. The permission ends when the connection does.")}</p>
+        <p class="muted">${t("Bu ekranda tıklayabilir, bilgisayarda klavyeyle yazabilir. İzin, bağlantı kopunca biter.", "It can click on this screen and type on the computer. The permission ends when the connection does.")}</p>
         ${warning}
         <div class="choice">
           <button class="btn quiet lg" data-act="control" data-step="stop" ${ids}>${t("Vazgeç", "Cancel")}</button>

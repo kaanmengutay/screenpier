@@ -20,7 +20,7 @@ Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğin
 - QR kodu okutarak veya adresi tarayıcıda açarak bağlanma
 - İzleyen cihazda tam ekran, döndürme, doldurma ve dokunma kilidi çubuğu, üç farklı görünümde
 - İki parmakla %400'e kadar yakınlaştırma ve nerede olduğunu gösteren küçük harita
-- İzin verirsen paylaşılan monitörü dokunarak kontrol etme: tıklama, sağ tıklama, sürükleme ve kaydırma
+- İzin verirsen paylaşılan monitörü dokunarak kontrol etme: tıklama, sağ tıklama, sürükleme, kaydırma ve yazma
 - Her yeni cihaz izlemeden önce bilgisayardan onaylanır
 - Bağlantı geçmişi, oturum bazında cihaz engelleme ve engeli kaldırma
 - WebRTC ile düşük gecikmeli görüntü, 30 veya 60 fps'te donanımsal H.264
@@ -73,7 +73,13 @@ Sen izin verene kadar kapalıdır ve aynı anda tek cihaz kontrol edebilir. Büt
 | İki parmağı aynı yöne kaydır | Kaydırır |
 | İki parmağı aç veya kapat | Bir şey olmaz, yalnızca görüntü yakınlaşır |
 
-Diğer cihazda fare varsa o da çalışır. Yazı yazmak henüz mümkün değil. Kontrol açıkken çubuğu kenardaki küçük tutamaç açar; bir köşeye veya kenarın ortasına taşımak için basılı tutup sürükle.
+**Yazmak için:** Yazının gideceği yere dokun, sonra çubukta **Klavye**'ye bas. Cihazın kendi klavyesi açılır, görüntü de dokunduğun yere yakınlaşır. Klavyenin üstündeki sırada telefonda olmayan tuşlar durur. **Ctrl**, **Alt** veya Windows tuşuna, ardından başka bir tuşa dokununca ikisine birlikte basılır; Kopyala ve Yapıştır gibi sık kullanılan kısayollar adıyla çıkar. **Yapıştır**, bilgisayarda kopyalanmış olanı yapıştırır. Yazı, bilgisayarda o an kullanılan programa gider, penceresi başka monitörde olsa bile.
+
+Diğer cihaz bir bilgisayarsa faresi ve klavyesi hemen çalışır. Alt+Tab ve Ctrl+W gibi bazı kısayollar o bilgisayarda veya tarayıcısında kalır.
+
+**Güvenli mod kapalıyken şifre yazma:** Yazdıkların o zaman şifrelenmez, aynı ağdaki biri okuyabilir. Cihaz da bu uyarıyı gösterir.
+
+Kontrol açıkken çubuğu kenardaki küçük tutamaç açar; bir köşeye veya kenarın ortasına taşımak için basılı tutup sürükle.
 
 ScreenPier kimin kontrol ettiğini gösterir ve yanında durdurma düğmesi bulunur. Bağlantı kopunca kontrol de biter, yeniden izin vermen gerekir. Yönetici olarak çalışan programlar ve Windows'un izin ekranı diğer cihaza tepki vermez.
 
@@ -150,7 +156,7 @@ Görüntü her zaman WebRTC ile şifrelenir. Bağlantının nasıl kurulduğu **
 
 Her iki durumda da yeni bir cihaz izlemeden önce bilgisayar sana sorar. Güvenli mod kapalıyken bu soru, ağını dinleyebilen birini durdurmaz.
 
-Bir cihazın bilgisayarı kontrol etmesi için ikinci bir izin gerekir. Bu izin yalnızca o bağlantıya aittir, yani cihazın gönderdiklerini kopyalamak izni almaya yetmez. Ama güvenli mod kapalıyken aynı ağda trafiği değiştirebilen biri, kontrolü elinde tutan bağlantı üzerinden tıklama gönderebilir. **Başkalarıyla paylaştığın bir ağda kontrole izin vermeden önce güvenli modu aç.** Kontrolü alan kişi, senin fareyle yapabildiğin neredeyse her şeyi yapabilir.
+Bir cihazın bilgisayarı kontrol etmesi için ikinci bir izin gerekir. Bu izin yalnızca o bağlantıya aittir, yani cihazın gönderdiklerini kopyalamak izni almaya yetmez. Ama güvenli mod kapalıyken aynı ağdaki biri yazdıklarını okuyabilir, trafiği değiştirebilen biri de kontrolü elinde tutan bağlantı üzerinden tıklama ve tuş gönderebilir. **Başkalarıyla paylaştığın bir ağda kontrole izin vermeden önce güvenli modu aç.** Kontrolü alan kişi, senin fare ve klavyeyle yapabildiğin neredeyse her şeyi yapabilir.
 
 ## Şeffaflık
 
@@ -171,7 +177,7 @@ Pencereyi bir Windows bileşeni olan Microsoft Edge WebView2 çizer. Bilgisayard
 
 - Yalnızca seçtiğin monitörü veya pencereyi yakalar, görüntüyü yalnızca onaylı bir cihaz izlerken sıkıştırır. Pencerede paylaşılabilecek ekranların küçük önizlemeleri de görünür, bunlar bilgisayarda kalır.
 - Kayıt yapmaz, görüntüleri diske yazmaz, ses almaz.
-- Başka bir cihaz fareyi ancak sen izin verirsen oynatıp tıklayabilir. Aynı anda tek cihaz kontrol edebilir ve izin yalnızca bağlı kaldığı sürece geçerlidir. ScreenPier bunu sürekli gösterir, tek tıkla durdurabilirsin.
+- Başka bir cihaz fareyi ve klavyeyi ancak sen izin verirsen kullanabilir. Aynı anda tek cihaz kontrol edebilir ve izin yalnızca bağlı kaldığı sürece geçerlidir. ScreenPier bunu sürekli gösterir, tek tıkla durdurabilirsin.
 - Yönetici hakları olmadan çalışır. Yalnızca güvenlik duvarı kuralını silmek yönetici izni ister.
 - Windows ile birlikte başlamaz.
 - Bağlantı geçmişi bellekte tutulur ve oturum bitince silinir.

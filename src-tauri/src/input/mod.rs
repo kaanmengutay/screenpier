@@ -1,4 +1,4 @@
-//! Mouse input from a device that may control the computer. Whether it may is decided in
+//! Mouse and keyboard input from a device that may control the computer. Whether it may is decided in
 //! `access`; nothing here checks it.
 
 use serde::Deserialize;
@@ -22,7 +22,7 @@ pub enum Button {
 }
 
 /// What the device did. Places are parts of the picture, from 0 to 1.
-#[derive(Deserialize, Clone, Copy, PartialEq, Debug)]
+#[derive(Deserialize, Clone, PartialEq, Debug)]
 #[serde(tag = "action", rename_all = "lowercase")]
 pub enum Input {
     Move {
@@ -41,6 +41,23 @@ pub enum Input {
         y: f64,
         dx: f64,
         dy: f64,
+    },
+    /// Characters to type. A line break or tab presses that key.
+    Text {
+        text: String,
+    },
+    /// Presses a key and lets go of it, so that a lost connection leaves none pressed.
+    Key {
+        /// A name from the browser's `KeyboardEvent.key`, or one character.
+        key: String,
+        #[serde(default)]
+        ctrl: bool,
+        #[serde(default)]
+        alt: bool,
+        #[serde(default)]
+        shift: bool,
+        #[serde(default)]
+        win: bool,
     },
 }
 
@@ -80,6 +97,16 @@ mod tests {
             None
         );
         assert_eq!(read(r#"{"action":"key","code":13}"#), None);
+        assert_eq!(
+            read(r#"{"type":"input","action":"key","key":"c","ctrl":true}"#),
+            Some(Input::Key {
+                key: "c".into(),
+                ctrl: true,
+                alt: false,
+                shift: false,
+                win: false
+            })
+        );
         assert_eq!(read(r#"{"action":"move","x":0.5}"#), None);
     }
 }
