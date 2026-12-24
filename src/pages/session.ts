@@ -1,8 +1,9 @@
 import { badge } from "../components/badge";
 import { devicePanel } from "../components/device-panel";
+import { soundButton } from "../components/sound-menu";
 import { esc, icon } from "../dom";
 import { t } from "../i18n";
-import { picture, sessionImage } from "../images";
+import { livePicture, picture, sessionImage } from "../images";
 import { watching } from "../state";
 import type { Session, Tab } from "../types";
 
@@ -20,7 +21,7 @@ function waitingPage(tab: Tab, session: Session) {
         <div class="state"><span class="dot wait"></span>${t("Cihaz bekleniyor", "Waiting for a device")}</div>
         <h1>${t("Kodu telefonun ya da tabletinle okut", "Scan the code with your phone or tablet")}</h1>
         <p class="muted">${t("Cihazın bu bilgisayarla aynı ağda olmalı. Kodu okutamıyorsan yukarıdaki adresi kopyalayıp cihazına gönder.", "Your device must be on the same network as this computer. If you cannot scan the code, copy the address above and send it to your device.")}</p>
-        ${known ? devicePanel(tab, session) : `<div class="frame">${picture(sessionImage(session.id))}</div>`}
+        ${known ? devicePanel(tab, session) : `<div class="frame">${livePicture(session.id)}</div>`}
       </div>
       <div class="qr">${session.qr_svg}</div>
     </section>`;
@@ -30,11 +31,12 @@ function waitingPage(tab: Tab, session: Session) {
 const watchingPage = (tab: Tab, session: Session) => `
   <section class="sess watching">
     <div class="view">
-      <div class="frame">${picture(sessionImage(session.id))}</div>
+      <div class="frame">${livePicture(session.id)}</div>
       <div class="under">
         ${badge(session.title, session.source_id, "big")}
         <h2 class="cut">${esc(session.title)}</h2>
         <span class="muted"><span data-fps="${session.id}">${session.frames}</span> ${t("kare/sn", "fps")}</span>
+        ${soundButton(session)}
       </div>
     </div>
     <aside class="rail">

@@ -131,7 +131,6 @@ video {
   top: 50%;
   translate: 0 -50%;
 }
-/* So that five buttons fit on top of each other in landscape. */
 [data-bar="b"].side #bar button { flex: none; width: 60px; height: min(62px, 16vh); }
 /* C: info and buttons at the top. */
 [data-bar="c"] #bar {
@@ -301,12 +300,42 @@ video {
 #stage.carrying #handle { right: auto; bottom: auto; justify-content: center; align-items: center; z-index: 1; }
 .carrying #handle[data-spot] span { border-radius: 14px; background: #1d2b52; box-shadow: 0 0 0 1px #5b8cff, 0 8px 24px rgb(0 0 0 / 0.5); scale: 1.15; }
 :is(.asking, .controls) #control { color: #7ea4ff; }
+/* On: blue. Off: red and crossed out. */
+#stage :is(#sound, #mic) { color: #ff7a70; }
+#stage.sounding #sound, #stage.speaking #mic { color: #7ea4ff; }
+#stage:not(.sounding) #sound .wave, .sounding #sound .slash, .speaking #mic .slash { display: none; }
+#stage :is(#sound, #mic).asking { color: #ffd37a; }
+/* Shown for as long as the microphone is on. */
+#speaking {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgb(19 19 22 / 0.92);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+#speaking::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #5b8cff; }
+#stage:not(.speaking) #speaking { display: none; }
+#stage:has(#handle[data-spot="tc"]) #speaking { top: calc(38px + env(safe-area-inset-top)); }
+#stage[data-bar="c"].open #speaking { visibility: hidden; }
 /* Typing needs control, and a touch screen: a computer types with its own keyboard. */
 #stage:not(.controls) #type { display: none; }
 @media not (any-pointer: coarse) { #stage #type { display: none; } }
-/* Six buttons then have to fit. */
-@media (max-width: 420px) { #stage.controls:not(.turned) #bar button { font-size: 10px; } }
-[data-bar="b"].side.controls #bar button { height: min(62px, 14vh); }
+/* Up to eight buttons: rows of four in portrait, of two at the side. A shorter last row is centred. */
+@media (max-width: 480px) and (orientation: portrait) {
+  #stage:not(.turned) #bar { flex-wrap: wrap; justify-content: center; max-width: min(312px, 100% - 8px); }
+  #stage:not(.turned) #bar button { flex: none; width: 72px; }
+  #stage[data-bar="c"]:not(.turned) #bar { width: auto; max-width: none; padding-inline: calc(50% - 150px); }
+}
+[data-bar="b"].side #bar { flex-flow: row wrap; justify-content: center; width: 136px; }
 .typing #handle { visibility: hidden; }
 /* Short message at the top, about controlling the computer. */
 #tell {

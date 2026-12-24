@@ -30,6 +30,7 @@ tokio = { version = "1.55.0", features = ["net", "sync", "time"] }
 qrcode = { version = "0.15.0", default-features = false, features = ["svg"] }
 getrandom = "0.4.4"
 webrtc = "0.17"
+unsafe-libopus = "0.2"
 yuv = "0.8.23"
 bytes = "1.12.2"
 axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
@@ -56,7 +57,8 @@ panic = "abort"
 strip = true
 
 [target."cfg(windows)".dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Ole", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Win32_Devices_FunctionDiscovery", "Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_Security", "Win32_System_Threading", "Win32_System_Variant", "Win32_System_Ole", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dwm", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
+windows-core = "0.62"
 windows-capture = "2.0.1"
 webview2-com = "0.39"
 

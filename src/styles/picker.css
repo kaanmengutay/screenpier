@@ -16,9 +16,10 @@
   padding: 0 22px;
   border-radius: 14px 14px 0 0;
 }
-.seg.folders button[aria-pressed=true] { background: var(--sel); box-shadow: none; }
+.seg.folders button[aria-pressed=true] { background: none; box-shadow: none; }
+.folders .thumb { border-radius: 14px 14px 0 0; background: var(--sel); }
 .seg.folders button[aria-pressed=true] .ic { color: var(--beam); }
-.seg.folders button[aria-pressed=true]::before, .seg.folders button[aria-pressed=true]::after {
+.folders .thumb::before, .folders .thumb::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -26,15 +27,15 @@
   height: 14px;
   pointer-events: none;
 }
-.seg.folders button[aria-pressed=true]::before {
+.folders .thumb::before {
   right: 100%;
   background: radial-gradient(circle at 0 0, transparent 13.5px, var(--sel) 14px);
 }
-.seg.folders button[aria-pressed=true]::after {
+.folders .thumb::after {
   left: 100%;
   background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--sel) 14px);
 }
-.seg.folders button:first-child[aria-pressed=true]::before { display: none; }
+.folders button:first-child .thumb::before { display: none; }
 .panel { padding: 18px 16px 16px; border-radius: 14px; background: var(--sel); }
 .tools:has(button:first-child[aria-pressed=true]) + .panel { border-top-left-radius: 0; }
 .panel .note { margin-top: 18px; }

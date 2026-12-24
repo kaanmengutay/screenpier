@@ -14,8 +14,14 @@ export interface Source {
 /** What a device says it is; only a hint. `access::Form` in Rust. */
 export type Form = "phone" | "tablet" | "computer" | "unknown";
 
-/** Whether a device controls the computer: `access::Control` in Rust. */
-export type Control = "off" | "asking" | "on";
+/** What a device needs another permission for: `access::Right` in Rust. */
+export type Right = "control" | "microphone" | "sound";
+
+/** `access::Permission` in Rust. */
+export type Permission = "off" | "asking" | "on";
+
+/** `access::Hearing` in Rust. Ready: it may turn the sound on. */
+export type Hearing = "blocked" | "asking" | "ready" | "on";
 
 /** A watching device: `access::DeviceInfo` in Rust. */
 export interface Device {
@@ -27,7 +33,9 @@ export interface Device {
   code: string;
   /** Still waiting for approval. */
   pending: boolean;
-  control: Control;
+  control: Permission;
+  microphone: Permission;
+  sound: Hearing;
 }
 
 /** One line of the connection history: `access::Entry` in Rust. */
@@ -39,6 +47,9 @@ export interface LogEntry {
   /** Unix time, milliseconds. */
   at: number;
 }
+
+/** Where the sound of a session comes out: `audio::Output` in Rust. */
+export type Sound = "computer" | "both" | "devices";
 
 /** A running share: `sessions::SessionInfo` in Rust. */
 export interface Session {
@@ -56,6 +67,9 @@ export interface Session {
   live: boolean;
   /** Devices can be allowed to control this source. */
   controllable: boolean;
+  sound: Sound;
+  /** `false` if a device asks to be the microphone and the driver for it is missing. */
+  microphone_ready: boolean;
 }
 
 /** `sessions::Settings` in Rust. */

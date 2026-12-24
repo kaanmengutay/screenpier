@@ -1,5 +1,6 @@
 import { badge } from "../components/badge";
 import { refreshButton } from "../components/refresh-button";
+import { thumb } from "../components/tab-slide";
 import { esc, icon } from "../dom";
 import { t } from "../i18n";
 import { picture } from "../images";
@@ -34,9 +35,10 @@ export function pickerPage(tab: Tab) {
 
 function folder(tab: Tab, kind: Kind, label: string) {
   const count = state.sources.filter((source) => source.kind === kind).length;
+  const chosen = tab.kind === kind;
   return `
-    <button data-act="kind" data-kind="${kind}" aria-pressed="${tab.kind === kind}">
-      ${icon(kind === "monitor" ? "monitor" : "apps")}${label}<span class="muted">${count}</span>
+    <button data-act="kind" data-kind="${kind}" aria-pressed="${chosen}">
+      ${chosen ? thumb : ""}${icon(kind === "monitor" ? "monitor" : "apps")}${label}<span class="muted">${count}</span>
     </button>`;
 }
 

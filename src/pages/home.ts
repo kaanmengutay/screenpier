@@ -1,7 +1,7 @@
 import { badge } from "../components/badge";
 import { deviceIcon, esc, icon } from "../dom";
 import { deviceCount, t } from "../i18n";
-import { picture, sessionImage } from "../images";
+import { livePicture, picture, sessionImage } from "../images";
 import { sessionOf, state, watching } from "../state";
 import type { Session, Tab } from "../types";
 
@@ -83,7 +83,7 @@ function rowHtml({ tab, session }: Row) {
   return `
     <li>
       <article class="flow">
-        <button class="open frame" data-act="go" data-id="${tab.id}" aria-label="${t(`${title} oturumunu aç`, `Open the ${title} session`)}">${picture(sessionImage(session.id))}</button>
+        <button class="open frame" data-act="go" data-id="${tab.id}" aria-label="${t(`${title} oturumunu aç`, `Open the ${title} session`)}">${session.live ? livePicture(session.id) : picture(sessionImage(session.id))}</button>
         <div class="mid">
           <div>
             <div class="name">${badge(session.title, session.source_id)}<h2 class="cut">${title}</h2></div>

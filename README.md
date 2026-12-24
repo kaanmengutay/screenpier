@@ -12,6 +12,52 @@ Turn a tablet, a phone or a spare computer into a second screen. ScreenPier show
 
 The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow it on private networks, or other devices cannot connect. Installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher; [Windows warns about the installer](#windows-warns-about-the-installer) explains why and how to check the file.
 
+### Hearing the computer on the other device
+
+*Comes with version 0.2.0.*
+
+At first, no sound is sent. Press the sound button below the picture on the computer and choose where the sound should come out:
+
+| Choice | What happens |
+|---|---|
+| **Only the computer** | No sound goes to the devices |
+| **The computer and the devices** | You hear it on both; the other device is a moment behind |
+| **Only the devices** | The computer's speakers are muted while at least one device has its sound on |
+
+Each device then asks before it plays anything, and turns its own sound on and off with **Sound** in its toolbar.
+
+**For one device only:** press the speaker next to it in the device list. Blue means it plays the sound, grey that it may, and red with a line that it gets none. A device can also ask: it presses **Sound**, and the computer shows the question.
+
+When you share a window, only the sound of that program is sent. When you share a monitor, everything the computer plays is sent, **including notifications and calls**, to every approved device that turns its sound on.
+
+The computer's sound comes back when the last device turns its own off or leaves, when you stop sharing, and when you quit ScreenPier. If the app or the computer stops unexpectedly, it comes back the next time ScreenPier starts.
+
+### Using the other device as a microphone
+
+*Comes with version 0.2.0.*
+
+Programs such as Discord or Zoom can use the microphone of your phone or tablet. This needs two things:
+
+- **Secure mode**, in Settings. Browsers do not open the microphone without it.
+- **[VB-CABLE](https://vb-audio.com/Cable/)**, a virtual sound driver from VB-Audio. Discord and Zoom only see the microphones in the list of Windows, and only a driver can add one to it. Everything else in ScreenPier works without it.
+
+**Good to know:** VB-CABLE is not part of ScreenPier and **not open source**. VB-Audio offers it as donationware: you can use it for free yourself, and pay if you like. ScreenPier does not download or install it.
+
+**Install the driver once:**
+
+1. Download the Windows version from the [VB-CABLE page](https://vb-audio.com/Cable/) and extract the ZIP to a folder.
+2. Right-click `VBCABLE_Setup_x64.exe`, choose **Run as administrator**, then **Install Driver**.
+3. Restart the computer.
+4. If the computer has gone silent, choose your own speakers as the sound output in Windows again.
+
+**Use the microphone:**
+
+1. Press **Mic** in the other device's toolbar, or the microphone next to the device on the computer.
+2. Allow it in the browser and on the computer.
+3. In Discord, Zoom or another program, choose **CABLE Output** as the microphone.
+
+One device at a time can be the microphone. While it is, the device shows **Microphone on** the whole time, and you can turn it off on either side. The permission ends with the connection. If the people you talk to hear themselves, use headphones.
+
 ## Features
 
 - Share a whole monitor or a single window
@@ -21,6 +67,8 @@ The first time it runs, Windows Firewall asks whether to allow ScreenPier; allow
 - Toolbar on the watching device for full screen, rotate, fill and touch lock, in three styles
 - Zoom up to 400% with two fingers, with a small map that shows where you are
 - Control a shared monitor by touch, if you allow it: tap, right-click, drag, scroll and type
+- Hear the computer on the other device, there only or on both, chosen per device
+- Use the other device as a microphone, with a separate driver
 - Every new device must be approved on the computer before it can watch
 - Connection history, and blocking or unblocking devices per session
 - Low-latency video over WebRTC, encoded with hardware H.264 at 30 or 60 fps
@@ -166,7 +214,7 @@ ScreenPier has no account, no ads, no analytics and no server of its own. Your p
 
 | Connection | When | What the other side learns |
 |---|---|---|
-| Devices on your network that open the address | While the app runs, it listens on ports 8765 and 8766 (or other free ports if they are taken) | Before approval: only a page that shows the pairing code. After approval: the picture of what you shared |
+| Devices on your network that open the address | While the app runs, it listens on ports 8765 and 8766 (or other free ports if they are taken) | Before approval: only a page that shows the pairing code. After approval: the picture of what you shared, and its sound if you turn that on |
 | GitHub, to look for a new version | At the start and once a day. Can be turned off in Settings; then only when you press **Check now** | Your IP address and that the updater asked. No ID, settings or usage data are sent |
 | GitHub, to download a new version | Only after you press **Update** | The same |
 | Your web browser | Only when you click a link in the app | Whatever the page you open sees |
@@ -176,7 +224,10 @@ The window is drawn by Microsoft Edge WebView2, a Windows component. If it is mi
 **What it can and cannot do**
 
 - It captures only the monitor or window you pick, and encodes video only while an approved device is watching. The window also shows you small previews of what can be shared; they stay on the computer.
-- It does not record, save pictures to disk, or capture sound.
+- It does not record, and does not save pictures or sound to disk.
+- It captures sound only after you choose a setting that sends it, and only while an approved device listens.
+- It never records from the computer's own microphone. It receives sound from another device's microphone only while you allow it, and plays it only into the virtual cable. It does not leave your network through ScreenPier; the program you choose it in decides what happens to it.
+- With **Only the devices**, it mutes the speakers in Windows and unmutes them afterwards. Speakers you had muted yourself stay muted.
 - Another device can use the mouse and keyboard only after you allow it, one device at a time, and only while it stays connected. ScreenPier shows this the whole time, and you can stop it with one click.
 - It runs without administrator rights. Only removing its firewall rule asks for them.
 - It does not start with Windows.
@@ -218,7 +269,7 @@ Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choos
 |---|---|---|
 | The program | `%LOCALAPPDATA%\ScreenPier` | always |
 | Shortcuts | desktop, Start menu | always |
-| Secure mode setting and its certificate with private key | `%APPDATA%\io.github.kaanmengutay.screenpier` | if **Also delete my settings…** is ticked, as it is at first |
+| Secure mode setting, its certificate with private key and, while the speakers are muted, a note of which ones | `%APPDATA%\io.github.kaanmengutay.screenpier` | if **Also delete my settings…** is ticked, as it is at first |
 | Language, theme and other choices, browser cache | `%LOCALAPPDATA%\io.github.kaanmengutay.screenpier` | same |
 | Registry entries | `HKCU\Software\kaanmengutay\ScreenPier` | same |
 | Entry in the list of installed apps | registry | always |
@@ -228,7 +279,7 @@ Open Windows **Settings → Apps → Installed apps**, find ScreenPier and choos
 These stay, because they are not part of ScreenPier:
 
 - WebView2, a Windows component that other apps use too.
-- A virtual display driver, if you installed one. Uninstall it separately.
+- A virtual display driver or VB-CABLE, if you installed one. Uninstall them separately.
 - Traces that Windows itself keeps about programs you ran.
 - On the watching device: the toolbar choices and a random device key, in the browser's data for the computer's address. The place of the toolbar handle is kept only for the session, in that browser tab: it is deleted when the session ends or the tab is closed, and a new session does not use an old one. The zoom level is not stored. If you accepted the certificate or added the page to the home screen, remove those there.
 

@@ -1,6 +1,7 @@
 /* Shared animations, and the cases where nothing should move. */
 button { transition: background-color .15s, color .15s, opacity .15s; }
 @keyframes fade { from { opacity: 0; } }
+@keyframes breathe { 50% { opacity: .45; } }
 @keyframes pop { from { scale: .95; } }
 
 /* The window is not in use */

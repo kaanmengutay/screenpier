@@ -1,10 +1,11 @@
 //! What a phone or tablet gets: the viewer page, and the WebSocket behind it.
 //!
 //! The WebSocket only carries approval, connection setup, stream state and, if allowed,
-//! mouse input; the picture goes over WebRTC (see `peer`). Messages are JSON with a `type`; the
+//! mouse and keyboard input; picture and sound go over WebRTC (see `peer`). Messages are JSON with a `type`; the
 //! other end is `viewer.js`.
 
-use crate::access::{Control, Decision, device_model};
+use crate::access::{Decision, Permission, Right, device_model};
+use crate::audio::{Output, Voice};
 use crate::input::{Input, Pointer};
 use crate::peer;
 use crate::server::{Notify, Registry, Shared, find, for_phone};
@@ -234,9 +235,12 @@ impl Connection {
         let mut bar = BAR.subscribe();
         bar.mark_changed();
         decisions.mark_changed();
+        let mut output = self.shared.sound.watch_output();
+        output.mark_changed();
 
         let access = &self.shared.access;
-        let mut told: Option<Control> = None;
+        // What the device knows about its rights; see `Right`.
+        let mut told: [Option<Value>; 3] = Default::default();
         let mut pointer = self.shared.screen.map(Pointer::new);
         let mut picture: Option<peer::Connection> = None;
         let mut pings = interval(PING_EVERY);
@@ -256,28 +260,64 @@ impl Connection {
                 }
                 // The sender lives as long as the program; no error is returned.
                 _ = bar.changed() => json!({ "type": "bar", "style": *bar.borrow_and_update() }),
-                changed = decisions.changed() => {
+                changed = async {
+                    tokio::select! {
+                        changed = decisions.changed() => changed,
+                        changed = output.changed() => changed,
+                    }
+                } => {
                     if changed.is_err() {
                         break;
                     }
                     match access.decision(self.device) {
-                        Decision::Approved => {
-                            let control = access.control(link);
-                            if control != Control::On && let Some(pointer) = &mut pointer {
-                                pointer.release();
-                            }
-                            if told.replace(control) == Some(control) {
-                                continue;
-                            }
-                            json!({
-                                "type": "control",
-                                "state": control,
-                                "possible": pointer.is_some(),
-                            })
+                        Decision::Approved => {}
+                        Decision::Gone => {
+                            let _ = send(socket, json!({ "type": "disconnected" })).await;
+                            break;
                         }
-                        Decision::Gone => json!({ "type": "disconnected" }),
-                        _ => json!({ "type": "rejected" }),
+                        _ => {
+                            let _ = send(socket, json!({ "type": "rejected" })).await;
+                            break;
+                        }
                     }
+                    if access.right(link, Right::Control) != Permission::On
+                        && let Some(pointer) = &mut pointer
+                    {
+                        pointer.release();
+                    }
+                    if !self.may_hear() {
+                        self.listen(link, &mut picture, false);
+                    } else if access.right(link, Right::Sound) == Permission::Asking {
+                        // Turned on for all devices meanwhile: nothing left to ask.
+                        access.give_back(link, Right::Sound);
+                    }
+                    let news = [
+                        json!({
+                            "type": "control",
+                            "state": access.right(link, Right::Control),
+                            "possible": pointer.is_some(),
+                        }),
+                        json!({
+                            "type": "microphone",
+                            "state": access.right(link, Right::Microphone),
+                        }),
+                        json!({ "type": "sound", "state": self.sound_state(link) }),
+                    ];
+                    let mut lost = false;
+                    for (told, news) in told.iter_mut().zip(news) {
+                        if told.as_ref() == Some(&news) {
+                            continue;
+                        }
+                        if news["type"] == "microphone" {
+                            self.speak(link, &picture).await;
+                        }
+                        lost |= send(socket, news.clone()).await.is_err();
+                        *told = Some(news);
+                    }
+                    if lost {
+                        break;
+                    }
+                    continue;
                 }
                 _ = pings.tick() => {
                     if !ping(socket, heard).await {
@@ -302,7 +342,11 @@ impl Connection {
                                 break;
                             };
                             match self.answer(offer.to_owned(), &mut picture).await {
-                                Ok(reply) => reply,
+                                Ok(reply) => {
+                                    access.set_listening(link, false);
+                                    self.speak(link, &picture).await;
+                                    reply
+                                }
                                 Err(error) => {
                                     eprintln!("WebRTC connection failed: {error}");
                                     break;
@@ -311,7 +355,7 @@ impl Connection {
                         }
                         Some("input") => {
                             // Asked again for every message: control can end at any moment.
-                            if access.control(link) == Control::On
+                            if access.right(link, Right::Control) == Permission::On
                                 && *live.borrow()
                                 && let Some(pointer) = &mut pointer
                                 && let Ok(input) = Input::deserialize(message)
@@ -320,10 +364,26 @@ impl Connection {
                             }
                             continue;
                         }
-                        Some("control") => {
+                        Some("sound") if message["wanted"] != true => {
+                            self.listen(link, &mut picture, false);
+                            access.give_back(link, Right::Sound);
+                            continue;
+                        }
+                        Some("sound") if self.may_hear() => {
+                            self.listen(link, &mut picture, true);
+                            continue;
+                        }
+                        Some(kind @ ("control" | "microphone" | "sound")) => {
+                            let right = match kind {
+                                "control" => Right::Control,
+                                "microphone" => Right::Microphone,
+                                _ => Right::Sound,
+                            };
                             if message["wanted"] != true {
-                                access.leave_control(link);
-                            } else if pointer.is_some() && access.ask_control(link) {
+                                access.give_back(link, right);
+                            } else if (right != Right::Control || pointer.is_some())
+                                && access.ask(link, right)
+                            {
                                 (self.notify)(access.quiet());
                             }
                             continue;
@@ -350,6 +410,47 @@ impl Connection {
 
         if let Some(picture) = picture {
             picture.close().await;
+        }
+    }
+
+    /// The computer sends sound, and this device may have it.
+    fn may_hear(&self) -> bool {
+        self.shared.sound.output() != Output::Computer && self.shared.access.may_hear(self.device)
+    }
+
+    fn sound_state(&self, link: u64) -> &'static str {
+        if self.may_hear() {
+            "ready"
+        } else if self.shared.access.right(link, Right::Sound) == Permission::Asking {
+            "asking"
+        } else {
+            "off"
+        }
+    }
+
+    fn listen(&self, link: u64, picture: &mut Option<peer::Connection>, on: bool) {
+        if let Some(picture) = picture {
+            picture.listen(on.then_some(&self.shared.sound));
+            self.shared.access.set_listening(link, on);
+        }
+    }
+
+    /// Opens or closes the way from the device's microphone, as its permission says.
+    async fn speak(&self, link: u64, picture: &Option<peer::Connection>) {
+        let Some(picture) = picture else {
+            return;
+        };
+        let access = &self.shared.access;
+        if access.right(link, Right::Microphone) != Permission::On {
+            return picture.speak(None);
+        }
+        match tokio::task::spawn_blocking(Voice::start).await {
+            Ok(Ok(voice)) => picture.speak(Some(voice)),
+            Ok(Err(error)) => {
+                eprintln!("the microphone could not be started: {error}");
+                access.give_back(link, Right::Microphone);
+            }
+            Err(_) => {}
         }
     }
 

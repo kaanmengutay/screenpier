@@ -1,4 +1,5 @@
 mod access;
+mod audio;
 mod capture;
 mod i18n;
 mod input;
@@ -14,7 +15,7 @@ mod viewer;
 
 use sessions::Sessions;
 use std::sync::Arc;
-use tauri::{Manager, WindowEvent};
+use tauri::{Manager, RunEvent, WindowEvent};
 
 #[tauri::command]
 fn set_language(lang: String, app: tauri::AppHandle) -> Result<(), String> {
@@ -60,6 +61,7 @@ pub fn run() {
                     tray::show(&handle);
                 }
             });
+            audio::setup_silence(&app.path().app_data_dir()?);
             let server = server::start(registry.clone(), &app.path().app_data_dir()?, on_request)?;
             tray::create(app)?;
             app.manage(Sessions::new(server, registry));
@@ -75,7 +77,8 @@ pub fn run() {
             sessions::decide_device,
             sessions::disconnect_device,
             sessions::unblock_device,
-            sessions::control_device,
+            sessions::permit_device,
+            sessions::set_sound,
             tray::hide_window,
             sessions::get_settings,
             sessions::set_secure,
@@ -85,6 +88,11 @@ pub fn run() {
             update::check_update,
             update::install_update
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_, event| {
+            if let RunEvent::Exit = event {
+                audio::restore_speakers();
+            }
+        });
 }

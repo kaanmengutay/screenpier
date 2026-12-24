@@ -11,7 +11,7 @@ export function addressBarHtml(tab: Tab, session: Session) {
     ? `<div class="controlled">
         ${icon("hand")}
         <span class="cut">${esc(t(`${device.name} kontrol ediyor`, `${device.name} is in control`))}</span>
-        <button data-act="control" data-step="stop" data-session="${session.id}" data-device="${device.id}">${t("Kapat", "Stop")}</button>
+        <button data-act="permit" data-right="control" data-step="stop" data-session="${session.id}" data-device="${device.id}">${t("Kapat", "Stop")}</button>
       </div>`
     : "";
   return `

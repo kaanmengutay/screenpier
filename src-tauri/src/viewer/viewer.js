@@ -33,6 +33,26 @@ const save = (name, on) => {
 
 /* ---------- Connection ---------- */
 
+const speaker = el("speaker");
+/** off: the computer sends none, press to ask. ready: this device may play it. */
+let sound = "off";
+/** The sound is wanted here. */
+let listening = false;
+/** Turned off here, or "Not now": do not ask again, also after a lost connection. */
+let declined = false;
+/** The question on the screen is about the sound. */
+let soundAsked = false;
+
+const canSpeak = !!navigator.mediaDevices?.getUserMedia;
+/** off, asking or on. */
+let microphone = "off";
+/** Sends the microphone. */
+let voice;
+/** The open microphone of this device. */
+let track;
+/** This device asked, not the computer. */
+let wantsToSpeak = false;
+
 let peer;
 /** The shared window or screen is still open. */
 let live = false;
@@ -66,7 +86,14 @@ function deviceKey() {
 async function offer(socket) {
   peer = new RTCPeerConnection();
   peer.addTransceiver("video", { direction: "recvonly" });
+  peer.addTransceiver("audio", { direction: "recvonly" });
+  // The microphone is put in later. Browsers have one only in secure mode.
+  if (canSpeak) voice = peer.addTransceiver("audio", { direction: "sendonly" }).sender;
   peer.ontrack = (event) => {
+    if (event.track.kind === "audio") {
+      speaker.srcObject = new MediaStream([event.track]);
+      return;
+    }
     // Keep latency low.
     if ("jitterBufferTarget" in event.receiver) {
       event.receiver.jitterBufferTarget = 0;
@@ -77,7 +104,9 @@ async function offer(socket) {
   peer.onconnectionstatechange = () => {
     if (peer.connectionState === "failed") socket.close();
   };
-  await peer.setLocalDescription(await peer.createOffer());
+  const { type, sdp } = await peer.createOffer();
+  // Browsers play Opus in mono unless stereo is asked for.
+  await peer.setLocalDescription({ type, sdp: sdp.replace(/(a=fmtp:\d+ minptime=[^\r\n]*)/g, "$1;stereo=1") });
   socket.send(
     JSON.stringify({ type: "offer", sdp: peer.localDescription.sdp }),
   );
@@ -96,7 +125,12 @@ const handlers = new Map(Object.entries({
   disconnected: () => {
     disconnected = true;
   },
-  answer: (_, { sdp }) => peer.setRemoteDescription({ type: "answer", sdp }),
+  answer: async (_, { sdp }) => {
+    await peer.setRemoteDescription({ type: "answer", sdp });
+    if (listening && sound === "ready") listen(true);
+  },
+  sound: (_, { state }) => setSound(state),
+  microphone: (_, { state }) => setMicrophone(state),
   state: (_, data) => {
     live = data.live;
     render();
@@ -139,6 +173,8 @@ function connect() {
     show(false);
     // The permission ended with the connection.
     setControl("off", false);
+    setSound("off");
+    setMicrophone("off");
     codeBox.hidden = true;
     message.hidden = false;
     if (rejected) {
@@ -207,6 +243,8 @@ function labels() {
     on: t("Bırak", "Release"),
   }[control]);
   set("type", t("Klavye", "Keyboard"));
+  set("sound", sound === "asking" ? t("Soruluyor", "Asking") : t("Ses", "Sound"));
+  set("mic", microphone === "asking" ? t("Soruluyor", "Asking") : t("Mikrofon", "Mic"));
   el("hint").textContent = {
     a: t("Açmak için basılı tut", "Hold to unlock"),
     b: t("Açmak için yukarı kaydır", "Swipe up to unlock"),
@@ -259,6 +297,8 @@ function show(on) {
   }
   place();
   open(!stage.classList.contains("locked"));
+  // The computer may have offered its sound before the picture was there.
+  askSound();
 }
 
 // Rotates the phone's screen. Browsers allow this only in full screen and not on
@@ -301,11 +341,24 @@ stage.addEventListener("click", (event) => {
   if (button.id === "lock") lock(true);
   if (button.id === "control") askControl();
   if (button.id === "type") startTyping();
+  if (button.id === "sound") pressSound();
+  if (button.id === "mic") pressMicrophone();
   if (button.id === "full") {
     if (fullscreen()) exitFullscreen();
     else if (enter) enter.call(root);
     else if (noted) video.webkitEnterFullscreen?.();
-    else note.classList.add("on");
+    else {
+      askNote({
+        title: t("iPhone’un kendi oynatıcısında açılacak", "Opens in the iPhone’s own player"),
+        text: t("Orada bu çubuk görünmez. Geri dönmek için oynatıcıyı kapat.", "The toolbar is not shown there. Close the player to come back."),
+        no: t("Vazgeç", "Cancel"),
+        yes: t("Aç", "Open"),
+        then: () => {
+          noted = true;
+          video.webkitEnterFullscreen?.();
+        },
+      });
+    }
   }
   place();
   labels();
@@ -1092,19 +1145,155 @@ handle.addEventListener("contextmenu", (event) => event.preventDefault());
 handle.ariaLabel = t("Çubuğu aç", "Open the toolbar");
 putHandle(savedSpot());
 
-/* ---------- Note before the iPhone player opens ---------- */
+/* ---------- Question in the middle of the picture ---------- */
 
-el("no").onclick = () => note.classList.remove("on");
-el("yes").onclick = () => {
-  noted = true;
+function askNote({ title, text, no, yes, then }) {
+  note.querySelector("b").textContent = title;
+  note.querySelector("p").textContent = text;
+  el("no").textContent = no;
+  el("yes").textContent = yes;
+  el("yes").onclick = () => {
+    note.classList.remove("on");
+    soundAsked = false;
+    then();
+  };
+  note.classList.add("on");
+}
+el("no").onclick = () => {
   note.classList.remove("on");
-  video.webkitEnterFullscreen?.();
+  if (soundAsked) declined = true;
+  soundAsked = false;
 };
 
-note.querySelector("b").textContent = t("iPhone’un kendi oynatıcısında açılacak", "Opens in the iPhone’s own player");
-note.querySelector("p").textContent = t("Orada bu çubuk görünmez. Geri dönmek için oynatıcıyı kapat.", "The toolbar is not shown there. Close the player to come back.");
-el("no").textContent = t("Vazgeç", "Cancel");
-el("yes").textContent = t("Aç", "Open");
+/* ---------- Sound ---------- */
+
+// The computer decides who may hear it; the device turns the sound on and off.
+// A browser plays none before a tap, so the page has to ask.
+
+function setSound(state) {
+  const before = sound;
+  sound = state;
+  stage.classList.toggle("sounding", state === "ready" && listening);
+  el("sound").classList.toggle("asking", state === "asking");
+  labels();
+  if (state === "ready") {
+    if (listening) listen(true);
+    else askSound();
+    return;
+  }
+  speaker.pause();
+  if (soundAsked) note.classList.remove("on");
+  soundAsked = false;
+  if (state !== "off" || !live) return;
+  if (before === "asking" && listening) {
+    listening = false;
+    tell(t("Bilgisayar izin vermedi", "The computer did not allow it"));
+  } else if (before === "ready" && listening) {
+    tell(t("Bilgisayar ses göndermeyi durdurdu", "The computer stopped sending sound"));
+  }
+}
+
+function askSound() {
+  if (sound !== "ready" || listening || declined) return;
+  // Not on top of another question or a locked screen; the button is there too.
+  if (stage.hidden || stage.classList.contains("locked") || note.classList.contains("on")) return;
+  soundAsked = true;
+  open(false);
+  askNote({
+    title: t("Ses bu cihazdan çıksın mı?", "Play the sound on this device?"),
+    text: t("Bilgisayar sesini paylaşıyor.", "The computer is sharing its sound."),
+    no: t("Şimdi değil", "Not now"),
+    yes: t("Sesi aç", "Turn on"),
+    then: () => listen(true),
+  });
+}
+
+function pressSound() {
+  if (sound === "ready") return listen(!listening);
+  // Asks the computer, or takes the question back.
+  listen(sound === "off");
+  if (listening) tell(t("Bilgisayardan izin ver", "Allow it on the computer"));
+}
+
+function listen(on) {
+  listening = on;
+  declined = !on;
+  stage.classList.toggle("sounding", on && sound === "ready");
+  send({ type: "sound", wanted: on });
+  if (!on) return speaker.pause();
+  // Also while still asking: this tap is what lets the browser play later.
+  speaker.play().catch(({ name }) => {
+    if (!listening || name !== "NotAllowedError") return;
+    // It wants a new tap.
+    listen(false);
+    declined = false;
+    askSound();
+  });
+}
+
+/* ---------- Microphone ---------- */
+
+function setMicrophone(state) {
+  const before = microphone;
+  microphone = state;
+  stage.classList.toggle("speaking", state === "on");
+  el("mic").classList.toggle("asking", state === "asking");
+  labels();
+  if (state === "on") {
+    speak();
+  } else if (state === "off") {
+    closeMicrophone();
+    if (live && before === "on") tell(t("Mikrofon kapandı", "The microphone is off"));
+    if (live && before === "asking" && wantsToSpeak) tell(t("Bilgisayar izin vermedi", "The computer did not allow it"));
+    wantsToSpeak = false;
+  }
+}
+
+async function pressMicrophone() {
+  if (microphone !== "off") {
+    wantsToSpeak = false;
+    return send({ type: "microphone", wanted: false });
+  }
+  if (!canSpeak) {
+    return tell(t("Mikrofon için bilgisayarda Ayarlar’dan güvenli modu aç", "For the microphone, turn on secure mode in Settings on the computer"), true);
+  }
+  // The browser's own question comes first: without its permission there is nothing to ask for.
+  if (!(await openMicrophone())) return;
+  wantsToSpeak = true;
+  send({ type: "microphone", wanted: true });
+  tell(t("Bilgisayardan izin ver", "Allow it on the computer"));
+}
+
+async function openMicrophone() {
+  if (track?.readyState === "live") return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    [track] = stream.getAudioTracks();
+  } catch {
+    tell(t("Tarayıcı mikrofona izin vermedi", "The browser did not allow the microphone"), true);
+    return false;
+  }
+  // Unplugged, or taken away by the system.
+  track.onended = () => send({ type: "microphone", wanted: false });
+  return true;
+}
+
+async function speak() {
+  if (!(await openMicrophone())) return send({ type: "microphone", wanted: false });
+  // It may have been turned off while the browser was asking.
+  if (microphone === "on") await voice?.replaceTrack(track).catch(() => {});
+  else closeMicrophone();
+}
+
+function closeMicrophone() {
+  voice?.replaceTrack(null).catch(() => {});
+  track?.stop();
+  track = undefined;
+}
+
+el("speaking").textContent = t("Mikrofon açık", "Microphone on");
 
 /* ---------- Touch lock ---------- */
 

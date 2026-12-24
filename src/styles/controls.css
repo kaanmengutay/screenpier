@@ -101,6 +101,10 @@
 }
 .seg button:not([aria-pressed=true]):hover { color: var(--text); }
 
+/* The mark behind the selected tab, moved by `components/tab-slide.ts`. */
+.folders, .pmenu { isolation: isolate; }
+.thumb { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
 /* Switch */
 .switch {
   flex: none;

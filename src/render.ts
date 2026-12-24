@@ -3,6 +3,7 @@
 import { addressBarHtml } from "./components/address-bar";
 import { renderApproval, trackRequests } from "./components/approval";
 import { renderQrOverlay } from "./components/qr-overlay";
+import { slideTabs, tabPlaces } from "./components/tab-slide";
 import { renderTabs } from "./components/tab-strip";
 import { syncTips } from "./components/tips";
 import { renderUpdateChip } from "./components/update-chip";
@@ -77,13 +78,17 @@ function renderPage() {
   const page = $("#page");
   const scroll = page.scrollTop;
   const switches = switchStates();
+  const places = tabPlaces();
   page.innerHTML = pageHtml();
   page.scrollTop = scroll;
   slideSwitches(switches);
 
   // Fade in only when switching to another view.
   const view = viewKey();
-  if (view === shownView) return;
+  if (view === shownView) {
+    slideTabs(places);
+    return;
+  }
   shownView = view;
   animate(page, [
     { opacity: 0, translate: "0 6px" },

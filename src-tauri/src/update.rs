@@ -55,7 +55,7 @@ pub async fn install_update(found: State<'_, Found>, progress: Channel<u8>) -> R
         }
     };
     update
-        .download_and_install(on_chunk, || {})
+        .download_and_install(on_chunk, crate::audio::restore_speakers)
         .await
         .map_err(|e| e.to_string())
 }

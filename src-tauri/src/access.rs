@@ -2,9 +2,9 @@
 //! Decisions are remembered for the lifetime of the session.
 
 use crate::i18n::tr;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::watch;
 
@@ -41,10 +41,22 @@ pub struct Model {
     pub name: &'static str,
 }
 
-/// Whether a device controls the computer with touch or its mouse.
+/// What a watching device needs another permission for.
+#[derive(Clone, Copy, PartialEq, Debug, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Right {
+    /// Use the mouse and keyboard. One device at a time.
+    Control,
+    /// Be the microphone of the computer. One device at a time.
+    Microphone,
+    /// Hear the computer. Unlike the others, every device has it until it is taken away.
+    Sound,
+}
+
+/// State of a right for one connection. For `Sound` only `Off` and `Asking` are used.
 #[derive(Clone, Copy, PartialEq, Debug, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Control {
+pub enum Permission {
     Off,
     /// The computer shows the question.
     Asking,
@@ -55,7 +67,21 @@ pub enum Control {
 struct Link {
     id: u64,
     device: u32,
-    control: Control,
+    /// Indexed by `Right`.
+    rights: [Permission; 3],
+    /// It plays the computer's sound now.
+    listening: bool,
+}
+
+/// The sound of a device, as shown in the UI.
+#[derive(Clone, Copy, PartialEq, Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Hearing {
+    Blocked,
+    Asking,
+    /// It may turn the sound on.
+    Ready,
+    On,
 }
 
 struct Device {
@@ -68,6 +94,8 @@ struct Device {
     code: String,
     decision: Decision,
     connections: usize,
+    /// It may not hear the computer.
+    muted: bool,
 }
 
 /// A device as shown in the UI.
@@ -79,7 +107,9 @@ pub struct DeviceInfo {
     pub address: String,
     pub code: String,
     pub pending: bool,
-    pub control: Control,
+    pub control: Permission,
+    pub microphone: Permission,
+    pub sound: Hearing,
 }
 
 /// One line of the connection history.
@@ -97,12 +127,14 @@ pub struct Entry {
 pub struct Access {
     history: Mutex<Vec<Entry>>,
     devices: Mutex<Vec<Device>>,
-    /// Permission to control belongs to a connection, not to the device: it ends with the
+    /// Permission to control or to speak belongs to a connection, not to the device: it ends with the
     /// connection, and another one that shows the same key does not get it.
     links: Mutex<Vec<Link>>,
     next_link: AtomicU64,
     next_id: Mutex<u32>,
     last_denied: Mutex<Option<Instant>>,
+    /// Sound was given to chosen devices only, so new ones start without it.
+    mute_new: AtomicBool,
     /// Connections are notified when a decision changes.
     changed: watch::Sender<()>,
 }
@@ -116,6 +148,7 @@ impl Default for Access {
             next_link: AtomicU64::new(1),
             next_id: Mutex::new(1),
             last_denied: Mutex::default(),
+            mute_new: AtomicBool::default(),
             changed: watch::Sender::new(()),
         }
     }
@@ -151,6 +184,7 @@ impl Access {
             code: code.clone(),
             decision: Decision::Pending,
             connections: 1,
+            muted: self.mute_new.load(Ordering::Relaxed),
         });
         Some((id, code))
     }
@@ -187,7 +221,7 @@ impl Access {
             }
         }
         if !allow {
-            self.set_control(id, Control::Off);
+            self.take_all(id);
         }
         self.changed.send_replace(());
     }
@@ -202,7 +236,7 @@ impl Access {
         {
             self.record(&devices.remove(at), "disconnected");
         }
-        self.set_control(id, Control::Off);
+        self.take_all(id);
         self.changed.send_replace(());
     }
 
@@ -235,7 +269,8 @@ impl Access {
             links.push(Link {
                 id,
                 device,
-                control: Control::Off,
+                rights: [Permission::Off; 3],
+                listening: false,
             });
         }
         id
@@ -247,109 +282,184 @@ impl Access {
         }
     }
 
-    pub fn control(&self, link: u64) -> Control {
+    pub fn right(&self, link: u64, right: Right) -> Permission {
         self.links
             .lock()
             .ok()
-            .and_then(|links| links.iter().find(|l| l.id == link).map(|l| l.control))
-            .unwrap_or(Control::Off)
+            .and_then(|links| {
+                let link = links.iter().find(|l| l.id == link)?;
+                Some(link.rights[right as usize])
+            })
+            .unwrap_or(Permission::Off)
     }
 
-    /// The device asks for control. Returns whether this is a new question.
-    pub fn ask_control(&self, link: u64) -> bool {
-        self.change_link(link, Control::Off, Control::Asking)
+    /// The device asks for a right. Returns whether this is a new question.
+    pub fn ask(&self, link: u64, right: Right) -> bool {
+        self.change_link(link, right, Permission::Off, Permission::Asking)
     }
 
-    /// The device gives the control back, or no longer wants it.
-    pub fn leave_control(&self, link: u64) {
-        self.change_link(link, self.control(link), Control::Off);
+    /// The device gives a right back, or no longer wants it.
+    pub fn give_back(&self, link: u64, right: Right) {
+        self.change_link(link, right, self.right(link, right), Permission::Off);
     }
 
-    fn change_link(&self, link: u64, from: Control, to: Control) -> bool {
+    fn change_link(&self, link: u64, right: Right, from: Permission, to: Permission) -> bool {
+        let at = right as usize;
         let found = self.links.lock().is_ok_and(|mut links| {
-            let link = links.iter_mut().find(|l| l.id == link && l.control == from);
-            link.map(|l| l.control = to).is_some()
+            let link = links
+                .iter_mut()
+                .find(|l| l.id == link && l.rights[at] == from);
+            link.map(|l| l.rights[at] = to).is_some()
         });
         self.changed.send_replace(());
         found
     }
 
     /// Asks the question for a device picked on the computer.
-    pub fn offer_control(&self, device: u32) {
+    pub fn offer(&self, device: u32, right: Right) {
+        let at = right as usize;
         if let Ok(mut links) = self.links.lock()
             && !links
                 .iter()
-                .any(|l| l.device == device && l.control != Control::Off)
+                .any(|l| l.device == device && l.rights[at] != Permission::Off)
             && let Some(newest) = links.iter_mut().rfind(|l| l.device == device)
         {
-            newest.control = Control::Asking;
+            newest.rights[at] = Permission::Asking;
         }
         self.changed.send_replace(());
     }
 
     /// Allows the connection that the question was about, and stops any other.
-    pub fn allow_control(&self, device: u32) {
+    /// Sound is for the device, and more than one can have it.
+    pub fn allow(&self, device: u32, right: Right) {
+        if right == Right::Sound {
+            self.set_right(device, right, Permission::Off);
+            self.set_muted(device, false);
+            return;
+        }
+        let at = right as usize;
         if let Ok(mut links) = self.links.lock()
             && let Some(asked) = links
                 .iter()
-                .find(|l| l.device == device && l.control == Control::Asking)
+                .find(|l| l.device == device && l.rights[at] == Permission::Asking)
                 .map(|l| l.id)
         {
             for link in links.iter_mut() {
                 if link.id == asked {
-                    link.control = Control::On;
-                } else if link.device == device || link.control == Control::On {
-                    link.control = Control::Off;
+                    link.rights[at] = Permission::On;
+                } else if link.device == device || link.rights[at] == Permission::On {
+                    link.rights[at] = Permission::Off;
                 }
             }
         }
         self.changed.send_replace(());
     }
 
-    /// Refuses a question, or ends the control.
-    pub fn stop_control(&self, device: u32) {
-        if self.control_of(device) == Control::Asking
+    /// Refuses a question, or takes the right away.
+    pub fn stop(&self, device: u32, right: Right) {
+        if self.right_of(device, right) == Permission::Asking
             && let Ok(mut last) = self.last_denied.lock()
         {
             *last = Some(Instant::now());
         }
-        self.set_control(device, Control::Off);
+        self.set_right(device, right, Permission::Off);
+        if right == Right::Sound {
+            self.set_muted(device, true);
+        }
         self.changed.send_replace(());
     }
 
-    /// Another session's device gets the control.
-    pub fn take_control_back(&self) {
+    /// Another session's device gets the right.
+    pub fn take_back(&self, right: Right) {
+        let at = right as usize;
         if let Ok(mut links) = self.links.lock() {
-            for link in links.iter_mut().filter(|l| l.control == Control::On) {
-                link.control = Control::Off;
+            for link in links.iter_mut().filter(|l| l.rights[at] == Permission::On) {
+                link.rights[at] = Permission::Off;
             }
         }
         self.changed.send_replace(());
     }
 
-    fn set_control(&self, device: u32, control: Control) {
+    /// Whether the device may hear the computer, if the session sends sound at all.
+    pub fn may_hear(&self, device: u32) -> bool {
+        self.devices
+            .lock()
+            .is_ok_and(|devices| devices.iter().any(|d| d.id == device && !d.muted))
+    }
+
+    /// The computer starts to send sound: to every device, or `only` to one.
+    pub fn share_sound(&self, only: Option<u32>) {
+        self.mute_new.store(only.is_some(), Ordering::Relaxed);
+        if let Ok(mut devices) = self.devices.lock() {
+            for device in devices.iter_mut() {
+                device.muted = only.is_some_and(|only| only != device.id);
+            }
+        }
+        self.changed.send_replace(());
+    }
+
+    fn set_muted(&self, device: u32, muted: bool) {
+        if let Ok(mut devices) = self.devices.lock() {
+            for device in devices.iter_mut().filter(|d| d.id == device) {
+                device.muted = muted;
+            }
+        }
+        self.changed.send_replace(());
+    }
+
+    /// Only for showing it on the computer.
+    pub fn set_listening(&self, link: u64, listening: bool) {
+        if let Ok(mut links) = self.links.lock() {
+            for link in links.iter_mut().filter(|l| l.id == link) {
+                link.listening = listening;
+            }
+        }
+    }
+
+    fn set_right(&self, device: u32, right: Right, to: Permission) {
         if let Ok(mut links) = self.links.lock() {
             for link in links.iter_mut().filter(|l| l.device == device) {
-                link.control = control;
+                link.rights[right as usize] = to;
             }
         }
     }
 
-    fn control_of(&self, device: u32) -> Control {
+    fn take_all(&self, device: u32) {
+        for right in [Right::Control, Right::Microphone, Right::Sound] {
+            self.set_right(device, right, Permission::Off);
+        }
+    }
+
+    fn right_of(&self, device: u32, right: Right) -> Permission {
         let Ok(links) = self.links.lock() else {
-            return Control::Off;
+            return Permission::Off;
         };
-        let has = |control| {
+        let has = |state| {
             links
                 .iter()
-                .any(|l| l.device == device && l.control == control)
+                .any(|l| l.device == device && l.rights[right as usize] == state)
         };
-        if has(Control::Asking) {
-            Control::Asking
-        } else if has(Control::On) {
-            Control::On
+        if has(Permission::Asking) {
+            Permission::Asking
+        } else if has(Permission::On) {
+            Permission::On
         } else {
-            Control::Off
+            Permission::Off
+        }
+    }
+
+    fn hearing(&self, device: &Device) -> Hearing {
+        if self.right_of(device.id, Right::Sound) == Permission::Asking {
+            return Hearing::Asking;
+        }
+        let listening = self
+            .links
+            .lock()
+            .is_ok_and(|links| links.iter().any(|l| l.device == device.id && l.listening));
+        match (device.muted, listening) {
+            (true, _) => Hearing::Blocked,
+            (false, true) => Hearing::On,
+            (false, false) => Hearing::Ready,
         }
     }
 
@@ -408,7 +518,9 @@ impl Access {
                 address: d.address.clone(),
                 code: d.code.clone(),
                 pending: d.decision == Decision::Pending,
-                control: self.control_of(d.id),
+                control: self.right_of(d.id, Right::Control),
+                microphone: self.right_of(d.id, Right::Microphone),
+                sound: self.hearing(d),
             })
             .collect()
     }
@@ -538,23 +650,23 @@ mod tests {
         let id = join(&access, "a").unwrap();
         access.decide(id, true);
         let link = access.open_link(id);
-        assert_eq!(access.control(link), Control::Off);
+        assert_eq!(access.right(link, Right::Control), Permission::Off);
         // Nothing was asked, so there is nothing to allow.
-        access.allow_control(id);
-        assert_eq!(access.control(link), Control::Off);
+        access.allow(id, Right::Control);
+        assert_eq!(access.right(link, Right::Control), Permission::Off);
 
-        assert!(access.ask_control(link));
-        assert!(!access.ask_control(link));
-        assert_eq!(access.connected()[0].control, Control::Asking);
-        access.allow_control(id);
-        assert_eq!(access.control(link), Control::On);
+        assert!(access.ask(link, Right::Control));
+        assert!(!access.ask(link, Right::Control));
+        assert_eq!(access.connected()[0].control, Permission::Asking);
+        access.allow(id, Right::Control);
+        assert_eq!(access.right(link, Right::Control), Permission::On);
 
         // The same device, or one that copied its key, connects again.
         let copy = access.open_link(id);
-        assert_eq!(access.control(copy), Control::Off);
+        assert_eq!(access.right(copy, Right::Control), Permission::Off);
         access.close_link(link);
-        assert_eq!(access.control(link), Control::Off);
-        assert_eq!(access.connected()[0].control, Control::Off);
+        assert_eq!(access.right(link, Right::Control), Permission::Off);
+        assert_eq!(access.connected()[0].control, Permission::Off);
     }
 
     #[test]
@@ -565,23 +677,23 @@ mod tests {
             let id = join(&access, key).unwrap();
             access.decide(id, true);
             let link = access.open_link(id);
-            access.offer_control(id);
-            access.allow_control(id);
+            access.offer(id, Right::Control);
+            access.allow(id, Right::Control);
             links.push((id, link));
         }
         let [(first, first_link), (second, second_link)] = links[..] else {
             unreachable!()
         };
-        assert_eq!(access.control(first_link), Control::Off);
-        assert_eq!(access.control(second_link), Control::On);
+        assert_eq!(access.right(first_link, Right::Control), Permission::Off);
+        assert_eq!(access.right(second_link, Right::Control), Permission::On);
 
         // Refusing one does not touch the other.
-        access.ask_control(first_link);
-        access.stop_control(first);
-        assert_eq!(access.control(first_link), Control::Off);
-        assert_eq!(access.control(second_link), Control::On);
+        access.ask(first_link, Right::Control);
+        access.stop(first, Right::Control);
+        assert_eq!(access.right(first_link, Right::Control), Permission::Off);
+        assert_eq!(access.right(second_link, Right::Control), Permission::On);
         access.disconnect(second);
-        assert_eq!(access.control(second_link), Control::Off);
+        assert_eq!(access.right(second_link, Right::Control), Permission::Off);
     }
 
     #[test]
@@ -597,5 +709,55 @@ mod tests {
         assert!(access.blocked().is_empty() && !access.quiet());
         let again = join(&access, "a").unwrap();
         assert_eq!(access.decision(again), Decision::Pending);
+    }
+
+    #[test]
+    fn rights_do_not_touch_each_other() {
+        let access = Access::default();
+        let id = join(&access, "a").unwrap();
+        access.decide(id, true);
+        let link = access.open_link(id);
+        access.ask(link, Right::Microphone);
+        access.allow(id, Right::Control);
+        assert_eq!(access.right(link, Right::Control), Permission::Off);
+        access.allow(id, Right::Microphone);
+        assert_eq!(access.right(link, Right::Microphone), Permission::On);
+        access.stop(id, Right::Control);
+        assert_eq!(access.right(link, Right::Microphone), Permission::On);
+        access.disconnect(id);
+        assert_eq!(access.right(link, Right::Microphone), Permission::Off);
+    }
+
+    #[test]
+    fn sound_is_taken_away_per_device_and_stays_so_after_reconnecting() {
+        let access = Access::default();
+        let [first, second] = ["a", "b"].map(|key| {
+            let id = join(&access, key).unwrap();
+            access.decide(id, true);
+            id
+        });
+        let link = access.open_link(first);
+        access.set_listening(link, true);
+        assert_eq!(access.connected()[0].sound, Hearing::On);
+        access.stop(first, Right::Sound);
+        assert!(!access.may_hear(first) && access.may_hear(second));
+        access.close_link(link);
+        access.leave(first);
+        join(&access, "a").unwrap();
+        assert_eq!(access.connected()[0].sound, Hearing::Blocked);
+
+        // It asks, and is allowed.
+        let link = access.open_link(first);
+        assert!(access.ask(link, Right::Sound));
+        assert_eq!(access.connected()[0].sound, Hearing::Asking);
+        access.allow(first, Right::Sound);
+        assert!(access.may_hear(first));
+        assert_eq!(access.connected()[0].sound, Hearing::Ready);
+
+        access.share_sound(Some(second));
+        let third = join(&access, "c").unwrap();
+        assert!(!access.may_hear(first) && access.may_hear(second) && !access.may_hear(third));
+        access.share_sound(None);
+        assert!(access.may_hear(first) && access.may_hear(third));
     }
 }

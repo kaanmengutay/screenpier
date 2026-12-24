@@ -50,7 +50,27 @@ img.shot { object-fit: contain; }
 }
 .head p { margin-top: 5px; }
 .shot { display: block; width: 100%; height: 100%; }
-.frame { background: #000000; border-radius: 8px; overflow: hidden; }
+/* Without a picture, browsers draw a thin border. */
+.shot:not([src]) { visibility: hidden; }
+.frame { position: relative; background: #000000; border-radius: 8px; overflow: hidden; }
+/* Shown until the first picture. The frame is black in both themes. */
+.coming {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #101012;
+  color: rgb(255 255 255 / .45);
+  font-size: 13px;
+  font-weight: 500;
+  animation: fade .3s .15s backwards;
+}
+.shot:not([src]) + .coming { display: flex; }
+.coming .ic { width: 30px; height: 30px; animation: breathe 1.8s ease-in-out infinite; }
+.open .coming > span { display: none; }
 
 /* Thin, dark scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

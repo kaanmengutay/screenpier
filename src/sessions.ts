@@ -19,7 +19,7 @@ import {
   state,
   watching,
 } from "./state";
-import type { Session, Tab } from "./types";
+import type { Right, Session, Sound, Tab } from "./types";
 
 export async function refreshSessions() {
   state.sessions = await invoke<Session[]>("list_sessions");
@@ -155,10 +155,16 @@ export async function disconnect(device: DeviceRef) {
   toast(t("Bağlantı kesildi. Yeniden bağlanırsa sana sorulur.", "Disconnected. You are asked again if it reconnects."));
 }
 
-/** Shows the question, allows a device to control the computer, or stops it. */
-export async function control(device: DeviceRef, step: string) {
+/** Shows the question about a right of a device, or gives or takes the right. */
+export async function permit(device: DeviceRef, right: Right, step: string) {
   if (step === "allow" && tooSoonToDecide()) return;
-  await invoke("control_device", { ...device, step });
+  await invoke("permit_device", { ...device, right, step });
+  await refreshSessions();
+}
+
+/** Chooses where the sound of a session comes out. */
+export async function setSound(sessionId: number, output: Sound) {
+  await invoke("set_sound", { sessionId, output });
   await refreshSessions();
 }
 

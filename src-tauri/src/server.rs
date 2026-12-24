@@ -6,6 +6,7 @@
 //! HTTPS is accepted (see `tls`). What a device gets is in `viewer`.
 
 use crate::access::Access;
+use crate::audio::Sound;
 use crate::i18n::tr;
 use crate::input::Screen;
 use crate::tls;
@@ -52,6 +53,7 @@ pub fn for_phone(
 pub struct Shared {
     pub hub: Hub,
     pub access: Arc<Access>,
+    pub sound: Sound,
     /// What an allowed device controls. `None`: the source cannot be controlled.
     pub screen: Option<Screen>,
 }

@@ -1,13 +1,14 @@
 //! WebRTC connection to one viewer. It works on the local network, so no
 //! external STUN/TURN server is used.
 
+use crate::audio::{self, Sound, Voice};
 use crate::video::Hub;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 use webrtc::api::APIBuilder;
 use webrtc::api::interceptor_registry::register_default_interceptors;
-use webrtc::api::media_engine::{MIME_TYPE_H264, MediaEngine};
+use webrtc::api::media_engine::{MIME_TYPE_H264, MIME_TYPE_OPUS, MediaEngine};
 use webrtc::interceptor::registry::Registry;
 use webrtc::media::Sample;
 use webrtc::peer_connection::RTCPeerConnection;
@@ -21,6 +22,11 @@ use webrtc::track::track_local::track_local_static_sample::TrackLocalStaticSampl
 pub struct Connection {
     peer: RTCPeerConnection,
     sender: AbortHandle,
+    sound: Arc<TrackLocalStaticSample>,
+    /// Sends the sound while the device listens.
+    player: Option<AbortHandle>,
+    /// Plays what the device's microphone sends. Without one, it is thrown away.
+    voice: Arc<Mutex<Option<Voice>>>,
     /// Answer to send to the browser.
     pub answer: String,
 }
@@ -29,7 +35,46 @@ impl Connection {
     pub async fn close(self) {
         // No packets arrive while the stream is stopped; do not leave the task waiting.
         self.sender.abort();
+        if let Some(player) = self.player {
+            player.abort();
+        }
         let _ = self.peer.close().await;
+    }
+
+    /// The device became the microphone, or no longer is.
+    pub fn speak(&self, voice: Option<Voice>) {
+        *self.voice.lock().unwrap() = voice;
+    }
+
+    /// The device turned the sound on or off.
+    pub fn listen(&mut self, sound: Option<&Sound>) {
+        if let Some(player) = self.player.take() {
+            player.abort();
+        }
+        let Some(sound) = sound else {
+            return;
+        };
+        let mut packets = sound.listen();
+        let track = self.sound.clone();
+        let player = tokio::spawn(async move {
+            loop {
+                match packets.recv().await {
+                    Ok(data) => {
+                        let sample = Sample {
+                            data,
+                            duration: audio::PACKET,
+                            ..Default::default()
+                        };
+                        if track.write_sample(&sample).await.is_err() {
+                            break;
+                        }
+                    }
+                    Err(RecvError::Lagged(_)) => {}
+                    Err(RecvError::Closed) => break,
+                }
+            }
+        });
+        self.player = Some(player.abort_handle());
     }
 }
 
@@ -58,6 +103,39 @@ pub async fn connect(offer: String, hub: Hub) -> webrtc::error::Result<Connectio
     let sender = peer
         .add_track(Arc::clone(&track) as Arc<dyn TrackLocal + Send + Sync>)
         .await?;
+
+    // Always part of the connection, but silent until the device listens. A stream of its
+    // own: the browser would hold back the picture to keep the two in step.
+    let sound = Arc::new(TrackLocalStaticSample::new(
+        RTCRtpCodecCapability {
+            mime_type: MIME_TYPE_OPUS.to_owned(),
+            clock_rate: audio::RATE,
+            channels: audio::CHANNELS as u16,
+            ..Default::default()
+        },
+        "audio".to_owned(),
+        "screenpier-sound".to_owned(),
+    ));
+    peer.add_track(Arc::clone(&sound) as Arc<dyn TrackLocal + Send + Sync>)
+        .await?;
+
+    let voice: Arc<Mutex<Option<Voice>>> = Arc::default();
+    let speaker = voice.clone();
+    peer.on_track(Box::new(move |track, _, _| {
+        let speaker = speaker.clone();
+        Box::pin(async move {
+            if track.codec().capability.mime_type != MIME_TYPE_OPUS {
+                return;
+            }
+            tokio::spawn(async move {
+                while let Ok((packet, _)) = track.read_rtp().await {
+                    if let Some(voice) = &mut *speaker.lock().unwrap() {
+                        voice.play(packet.header.sequence_number, &packet.payload);
+                    }
+                }
+            });
+        })
+    }));
 
     // The viewer asks for a full frame when it loses the picture (PLI).
     let requests = hub.clone();
@@ -104,6 +182,9 @@ pub async fn connect(offer: String, hub: Hub) -> webrtc::error::Result<Connectio
     Ok(Connection {
         peer,
         sender: writer.abort_handle(),
+        sound,
+        player: None,
+        voice,
         answer,
     })
 }

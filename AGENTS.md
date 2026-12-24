@@ -34,6 +34,7 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 | An icon | the `<symbol>` list in `index.html` |
 | The phone page | `src-tauri/src/viewer/` |
 | Capturing, encoding | `src-tauri/src/capture/`, `src-tauri/src/video/` |
+| Sound, muting the speakers | `src-tauri/src/audio/` |
 | Who may watch | `src-tauri/src/access.rs` |
 | Installer and uninstaller | `src-tauri/installer/` |
 | Commands the window can call | `src-tauri/src/sessions.rs`, listed in `lib.rs` |
@@ -90,7 +91,8 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --ignored
 - Prefer clear names and small functions to comments. A comment says *why*, or something
   the code cannot show.
 - Do not add a dependency for something a few lines can do.
-- Platform code stays behind the interface in `capture/mod.rs` and `video/mod.rs`; keep
+- Platform code stays behind the interface in `capture/mod.rs`, `video/mod.rs` and
+  `audio/mod.rs`; keep
   `unsupported.rs` in step so other systems still compile.
 - Fields shared by both sides exist twice: the Rust struct and `src/types.ts`. Change
   both.

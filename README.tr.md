@@ -12,6 +12,52 @@ Tabletini, telefonunu veya boşta duran bilgisayarını ikinci ekrana çevir. Sc
 
 Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğini sorar. Özel ağlar için izin ver, yoksa diğer cihazlar bağlanamaz. Kurulum dosyalarında henüz Windows kod imzası yok, bu yüzden Windows SmartScreen bilinmeyen yayımcı uyarısı gösterebilir. Nedeni ve dosyanın nasıl kontrol edileceği [Windows kurulum dosyası için uyarı veriyor](#windows-kurulum-dosyası-için-uyarı-veriyor) bölümünde.
 
+### Bilgisayarın sesini diğer cihazdan duyma
+
+*0.2.0 sürümüyle geliyor.*
+
+Başta hiç ses gönderilmez. Bilgisayarda görüntünün altındaki ses düğmesine bas ve sesin nereden çıkacağını seç:
+
+| Seçenek | Ne olur |
+|---|---|
+| **Yalnızca bilgisayar** | Cihazlara ses gitmez |
+| **Bilgisayar ve cihazlar** | Ses ikisinden de çıkar, diğer cihaz biraz geriden gelir |
+| **Yalnızca cihazlar** | En az bir cihazın sesi açıkken bilgisayarın hoparlörü susar |
+
+Sonra her cihaz ses çalmadan önce sorar ve kendi sesini çubuğundaki **Ses** ile açıp kapatır.
+
+**Yalnızca bir cihaz için:** Cihaz listesinde yanındaki hoparlöre bas. Mavi sesin orada çaldığını, gri açabileceğini, kırmızı ve çizgili ise ses gitmediğini gösterir. Cihaz da isteyebilir: **Ses**'e basar, bilgisayar sana sorar.
+
+Pencere paylaşırken yalnızca o programın sesi gider. Monitör paylaşırken bilgisayarın çaldığı her şey, **bildirimler ve görüşmeler dahil**, sesini açan bütün onaylı cihazlara gider.
+
+Son cihaz sesini kapatınca veya ayrılınca, paylaşımı durdurunca ve ScreenPier'dan çıkınca bilgisayarın sesi geri gelir. Uygulama veya bilgisayar beklenmedik şekilde kapanırsa ses, ScreenPier bir sonraki açılışında geri gelir.
+
+### Diğer cihazı mikrofon olarak kullanma
+
+*0.2.0 sürümüyle geliyor.*
+
+Discord veya Zoom gibi programlar telefonunun ya da tabletinin mikrofonunu kullanabilir. İki şey gerekir:
+
+- Ayarlar'da **Güvenli mod**. Tarayıcılar onsuz mikrofonu açmaz.
+- VB-Audio'nun sanal ses sürücüsü **[VB-CABLE](https://vb-audio.com/Cable/)**. Discord ve Zoom yalnızca Windows'un listesindeki mikrofonları görür ve o listeye yeni mikrofonu ancak bir sürücü ekleyebilir. ScreenPier'ın diğer özellikleri onsuz çalışır.
+
+**Bilmen gerekenler:** VB-CABLE ScreenPier'ın parçası değildir ve **açık kaynak değildir**. VB-Audio onu bağış usulü sunar: kendin için ücretsiz kullanabilir, istersen ücret ödeyebilirsin. ScreenPier onu kendisi indirmez veya kurmaz.
+
+**Sürücüyü bir kez kur:**
+
+1. [VB-CABLE sayfasından](https://vb-audio.com/Cable/) Windows sürümünü indir ve ZIP'i bir klasöre çıkar.
+2. `VBCABLE_Setup_x64.exe` dosyasına sağ tıkla, **Yönetici olarak çalıştır**'ı ve **Install Driver**'ı seç.
+3. Bilgisayarı yeniden başlat.
+4. Bilgisayarın sesi kesildiyse ses çıkışını Windows'ta yeniden kendi hoparlörün yap.
+
+**Mikrofonu kullan:**
+
+1. Diğer cihazın çubuğunda **Mikrofon**'a veya bilgisayarda cihazın yanındaki mikrofona bas.
+2. Tarayıcıda ve bilgisayarda izin ver.
+3. Discord, Zoom veya başka bir programda mikrofon olarak **CABLE Output**'u seç.
+
+Aynı anda tek cihaz mikrofon olabilir. Açıkken cihazda sürekli **Mikrofon açık** yazar ve iki taraftan da kapatabilirsin. İzin bağlantıyla birlikte biter. Konuştuğun kişiler kendi seslerini duyarsa kulaklık kullan.
+
 ## Özellikler
 
 - Bütün bir monitörü veya tek bir pencereyi paylaşma
@@ -21,6 +67,8 @@ Uygulama ilk açıldığında Windows Güvenlik Duvarı izin verip vermeyeceğin
 - İzleyen cihazda tam ekran, döndürme, doldurma ve dokunma kilidi çubuğu, üç farklı görünümde
 - İki parmakla %400'e kadar yakınlaştırma ve nerede olduğunu gösteren küçük harita
 - İzin verirsen paylaşılan monitörü dokunarak kontrol etme: tıklama, sağ tıklama, sürükleme, kaydırma ve yazma
+- Bilgisayarın sesini diğer cihazdan duyma, yalnızca orada veya ikisinde birden, cihaz cihaz seçilebilir
+- Ayrı bir sürücüyle diğer cihazı mikrofon olarak kullanma
 - Her yeni cihaz izlemeden önce bilgisayardan onaylanır
 - Bağlantı geçmişi, oturum bazında cihaz engelleme ve engeli kaldırma
 - WebRTC ile düşük gecikmeli görüntü, 30 veya 60 fps'te donanımsal H.264
@@ -166,7 +214,7 @@ ScreenPier'da hesap, reklam, analiz ve bize ait bir sunucu yoktur. Görüntün, 
 
 | Bağlantı | Ne zaman | Karşı taraf ne öğrenir |
 |---|---|---|
-| Ağında bu adresi açan cihazlar | Uygulama açıkken 8765 ve 8766 portlarını dinler (doluysa boş başka portları) | Onaydan önce: yalnızca eşleşme kodunu gösteren bir sayfa. Onaydan sonra: paylaştığın görüntü |
+| Ağında bu adresi açan cihazlar | Uygulama açıkken 8765 ve 8766 portlarını dinler (doluysa boş başka portları) | Onaydan önce: yalnızca eşleşme kodunu gösteren bir sayfa. Onaydan sonra: paylaştığın görüntü ve açarsan sesi |
 | Yeni sürüm aramak için GitHub | Açılışta ve günde bir kez. Ayarlar'dan kapatılabilir, o zaman yalnızca **Şimdi denetle**'ye basınca | IP adresin ve güncelleyicinin sorduğu. Kimlik, ayar veya kullanım verisi gönderilmez |
 | Yeni sürümü indirmek için GitHub | Yalnızca **Güncelle**'ye bastıktan sonra | Aynısı |
 | Web tarayıcın | Yalnızca uygulamadaki bir bağlantıya tıklayınca | Açtığın sayfa ne görüyorsa |
@@ -176,7 +224,10 @@ Pencereyi bir Windows bileşeni olan Microsoft Edge WebView2 çizer. Bilgisayard
 **Ne yapabilir, ne yapamaz**
 
 - Yalnızca seçtiğin monitörü veya pencereyi yakalar, görüntüyü yalnızca onaylı bir cihaz izlerken sıkıştırır. Pencerede paylaşılabilecek ekranların küçük önizlemeleri de görünür, bunlar bilgisayarda kalır.
-- Kayıt yapmaz, görüntüleri diske yazmaz, ses almaz.
+- Kayıt yapmaz, görüntüyü ve sesi diske yazmaz.
+- Sesi ancak sen ses gönderen bir seçeneği seçersen ve onaylı bir cihaz dinliyorsa alır.
+- Bilgisayarın kendi mikrofonundan hiç kayıt almaz. Başka bir cihazın mikrofonundan yalnızca sen izin verdiğin sürece ses alır ve onu yalnızca sanal kabloya çalar. ScreenPier bu sesi ağının dışına göndermez; ne olacağına mikrofonu seçtiğin program karar verir.
+- **Yalnızca cihazlar** seçiliyken hoparlörü Windows'ta sessize alır, sonra geri açar. Senin kapattığın hoparlör kapalı kalır.
 - Başka bir cihaz fareyi ve klavyeyi ancak sen izin verirsen kullanabilir. Aynı anda tek cihaz kontrol edebilir ve izin yalnızca bağlı kaldığı sürece geçerlidir. ScreenPier bunu sürekli gösterir, tek tıkla durdurabilirsin.
 - Yönetici hakları olmadan çalışır. Yalnızca güvenlik duvarı kuralını silmek yönetici izni ister.
 - Windows ile birlikte başlamaz.
@@ -218,7 +269,7 @@ Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar** bölümünü aç,
 |---|---|---|
 | Program | `%LOCALAPPDATA%\ScreenPier` | her zaman |
 | Kısayollar | masaüstü, Başlat menüsü | her zaman |
-| Güvenli mod ayarı, sertifikası ve özel anahtarı | `%APPDATA%\io.github.kaanmengutay.screenpier` | **Ayarlarımı, sertifikamı ve önbelleği de sil** işaretliyse (başta işaretlidir) |
+| Güvenli mod ayarı, sertifikası ve özel anahtarı; hoparlör susturulmuşken hangisi olduğunun notu | `%APPDATA%\io.github.kaanmengutay.screenpier` | **Ayarlarımı, sertifikamı ve önbelleği de sil** işaretliyse (başta işaretlidir) |
 | Dil, tema ve diğer seçimler, tarayıcı önbelleği | `%LOCALAPPDATA%\io.github.kaanmengutay.screenpier` | aynı |
 | Kayıt defteri girdileri | `HKCU\Software\kaanmengutay\ScreenPier` | aynı |
 | Yüklü uygulamalar listesindeki kayıt | kayıt defteri | her zaman |
@@ -228,7 +279,7 @@ Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar** bölümünü aç,
 Şunlar ScreenPier'ın parçası olmadığı için kalır:
 
 - Başka uygulamaların da kullandığı bir Windows bileşeni olan WebView2.
-- Kurduysan sanal ekran sürücüsü. Onu ayrıca kaldır.
+- Kurduysan sanal ekran sürücüsü veya VB-CABLE. Onları ayrıca kaldır.
 - Çalıştırdığın programlar hakkında Windows'un kendi tuttuğu izler.
 - İzleyen cihazda: çubuk seçimleri ve rastgele bir cihaz anahtarı, tarayıcının bilgisayarının adresi için tuttuğu verilerde. Çubuk tutamacının yeri yalnızca oturum boyunca, o tarayıcı sekmesinde tutulur: oturum bitince veya sekme kapanınca silinir, yeni oturum eskisini kullanmaz. Yakınlaştırma oranı saklanmaz. Sertifikayı kabul ettiysen veya sayfayı ana ekrana eklediysen bunları o cihazdan sil.
 

@@ -3,7 +3,7 @@
  * nothing is redrawn on its own.
  */
 
-import type { Device, PhoneBar, Session, Settings, Source, Tab, Theme, Update } from "./types";
+import type { Device, PhoneBar, Right, Session, Settings, Source, Tab, Theme, Update } from "./types";
 
 /** `state.active` of the home page. */
 export const HOME = 0;
@@ -68,9 +68,18 @@ export const watchingCount = () =>
   state.sessions
     .filter((session) => session.live)
     .reduce((sum, session) => sum + watching(session).length, 0);
-/** Devices waiting for an answer: whether they may watch, or control. */
-export const pending = (session: Session): Device[] =>
-  session.devices.filter((device) => device.pending || device.control === "asking");
+/** A question about a device: whether it may watch, or have a right. */
+export interface Question {
+  device: Device;
+  about: "watch" | Right;
+}
+const RIGHTS: Right[] = ["control", "microphone", "sound"];
+export const pending = (session: Session): Question[] =>
+  session.devices.flatMap((device): Question[] =>
+    device.pending
+      ? [{ device, about: "watch" }]
+      : RIGHTS.filter((right) => device[right] === "asking").map((about) => ({ device, about })),
+  );
 export const controller = (session: Session) =>
   session.devices.find((device) => device.control === "on");
 

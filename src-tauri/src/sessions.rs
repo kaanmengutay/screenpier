@@ -1,7 +1,8 @@
 //! Share sessions. Each one has its own source (screen or window), encoder,
 //! address and QR code.
 
-use crate::access::{DeviceInfo, Entry};
+use crate::access::{DeviceInfo, Entry, Permission, Right};
+use crate::audio::{self, Output, Sound};
 use crate::capture::{self, Frames, Source};
 use crate::i18n::tr;
 use crate::input::Screen;
@@ -70,21 +71,29 @@ pub struct SessionInfo {
     live: bool,
     /// Devices can be allowed to control this source.
     controllable: bool,
+    /// Where its sound comes out.
+    sound: Output,
+    /// `false` if a device asks to be the microphone and the driver for it is missing.
+    microphone_ready: bool,
 }
 
 fn info(session: &Running) -> SessionInfo {
+    let devices = session.shared.access.connected();
+    let asked = devices.iter().any(|d| d.microphone == Permission::Asking);
     SessionInfo {
         id: session.id,
         source_id: session.source_id.clone(),
         title: session.title.clone(),
         url: session.url.clone(),
         qr_svg: session.qr_svg.clone(),
-        devices: session.shared.access.connected(),
+        devices,
         blocked: session.shared.access.blocked(),
         history: session.shared.access.history(),
         frames: session.frames.take_count(),
         live: *session.shared.hub.live.borrow(),
         controllable: session.shared.screen.is_some(),
+        sound: session.shared.sound.output(),
+        microphone_ready: !asked || audio::microphone_ready(),
     }
 }
 
@@ -119,9 +128,11 @@ pub async fn create_session(
     let waker = hub.clone();
     let frames = Arc::new(Frames::new(move || waker.frame_arrived()));
     let encoder = Encoder::new(hub.clone(), frames.clone());
-    let closed = hub.live.clone();
+    let sound = Sound::of(&source_id);
+    let closed = (hub.live.clone(), sound.clone());
     let on_closed = Box::new(move || {
-        closed.send_replace(false);
+        closed.0.send_replace(false);
+        closed.1.set_output(Output::Computer);
     });
 
     hub.live.send_replace(true);
@@ -130,6 +141,7 @@ pub async fn create_session(
     let shared = Shared {
         hub,
         access: Arc::default(),
+        sound,
         screen: Screen::of(&source_id),
     };
     sessions
@@ -196,6 +208,7 @@ pub async fn stop_session(id: u32, sessions: State<'_, Sessions>) -> Result<(), 
         .map_err(|e| e.to_string())?
         .remove(&session.token);
     session.shared.hub.live.send_replace(false);
+    session.shared.sound.set_output(Output::Computer);
     session.capture.stop();
     Ok(())
 }
@@ -251,7 +264,7 @@ pub fn decide_device(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
-pub enum ControlStep {
+pub enum Step {
     /// Show the question, as if the device had asked.
     Ask,
     Allow,
@@ -259,31 +272,64 @@ pub enum ControlStep {
     Stop,
 }
 
-/// Lets a device control the computer, or stops it. Only one device at a time, in all sessions.
+/// Gives a device a right, or takes it away. Only one device at a time, in all sessions, can
+/// control the computer, and only one can be its microphone.
 #[tauri::command]
-pub fn control_device(
+pub fn permit_device(
     session_id: u32,
     device_id: u32,
-    step: ControlStep,
+    right: Right,
+    step: Step,
     sessions: State<'_, Sessions>,
 ) -> Result<(), String> {
     let running = sessions.running.lock().map_err(|e| e.to_string())?;
-    let Some(session) = running
-        .iter()
-        .find(|s| s.id == session_id && s.shared.screen.is_some())
-    else {
+    let Some(session) = running.iter().find(|s| s.id == session_id) else {
         return Ok(());
     };
+    if right == Right::Control && session.shared.screen.is_none() {
+        return Ok(());
+    }
     let access = &session.shared.access;
-    match step {
-        ControlStep::Ask => access.offer_control(device_id),
-        ControlStep::Allow => {
-            for other in running.iter().filter(|s| s.id != session_id) {
-                other.shared.access.take_control_back();
+    match (step, right) {
+        (Step::Stop, _) => access.stop(device_id, right),
+        // The choice was made on the computer, so there is nothing left to ask.
+        (Step::Ask | Step::Allow, Right::Sound) => {
+            let sound = &session.shared.sound;
+            let starts = sound.output() == Output::Computer && *session.shared.hub.live.borrow();
+            if starts {
+                access.share_sound(Some(device_id));
             }
-            access.allow_control(device_id);
+            access.allow(device_id, right);
+            if starts {
+                sound.set_output(Output::Both);
+            }
         }
-        ControlStep::Stop => access.stop_control(device_id),
+        (Step::Ask, _) => access.offer(device_id, right),
+        (Step::Allow, _) => {
+            for other in running.iter().filter(|s| s.id != session_id) {
+                other.shared.access.take_back(right);
+            }
+            access.allow(device_id, right);
+        }
+    }
+    Ok(())
+}
+
+/// Chooses where the sound of a session comes out.
+#[tauri::command]
+pub fn set_sound(
+    session_id: u32,
+    output: Output,
+    sessions: State<'_, Sessions>,
+) -> Result<(), String> {
+    let running = sessions.running.lock().map_err(|e| e.to_string())?;
+    if let Some(session) = running.iter().find(|s| s.id == session_id)
+        && *session.shared.hub.live.borrow()
+    {
+        if session.shared.sound.output() == Output::Computer {
+            session.shared.access.share_sound(None);
+        }
+        session.shared.sound.set_output(output);
     }
     Ok(())
 }

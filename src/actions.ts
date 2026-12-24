@@ -4,12 +4,13 @@
  */
 
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { openSoundMenu } from "./components/sound-menu";
 import { finishTip, forgetTips, nextTip, skipTips, syncTips, tipOpen } from "./components/tips";
 import { fail, toast } from "./components/toast";
 import { $ } from "./dom";
 import { t, type Lang } from "./i18n";
 import { go, render } from "./render";
-import { closeTab, control, decide, disconnect, newTab, repick, share, unblock } from "./sessions";
+import { closeTab, decide, disconnect, newTab, permit, repick, setSound, share, unblock } from "./sessions";
 import {
   chooseLang,
   openSettings,
@@ -22,11 +23,12 @@ import {
 import { loadSources, refreshList } from "./sources";
 import { currentTab, findTab, HOME, sessionOf, SETTINGS, state, watching } from "./state";
 import { checkNow, installUpdate, showUpdate, toggleAutoUpdate } from "./updates";
-import type { Kind, Panel, PhoneBar, Theme } from "./types";
+import type { Kind, Panel, PhoneBar, Right, Sound, Theme } from "./types";
 
 // Each address also has to be allowed in src-tauri/capabilities/default.json.
 const REPO_URL = "https://github.com/kaanmengutay/screenpier";
 const DRIVER_URL = "https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/latest";
+const CABLE_URL = "https://vb-audio.com/Cable/";
 
 const deviceRef = (data: DOMStringMap) => ({
   sessionId: Number(data.session),
@@ -100,7 +102,10 @@ const actions: Record<string, (data: DOMStringMap) => unknown> = {
   deny: (data) => decide(deviceRef(data), false),
   disconnect: (data) => disconnect(deviceRef(data)),
   unblock: (data) => unblock(deviceRef(data)),
-  control: (data) => control(deviceRef(data), data.step!),
+  permit: (data) => permit(deviceRef(data), data.right as Right, data.step!),
+  // The same click closes any open menu, so this one opens right after it.
+  soundmenu: ({ session }) => setTimeout(() => openSoundMenu(Number(session))),
+  sound: ({ session, output }) => setSound(Number(session), output as Sound),
 
   // Settings
   settings: () => openSettings(),
@@ -131,6 +136,7 @@ const actions: Record<string, (data: DOMStringMap) => unknown> = {
   // Links
   repo: () => openUrl(REPO_URL),
   driver: () => openUrl(DRIVER_URL),
+  cable: () => openUrl(CABLE_URL),
 };
 
 export function setupActions() {

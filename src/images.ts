@@ -1,7 +1,8 @@
 /** Thumbnails and live previews, fetched from Rust as JPEG. */
 
 import { invoke } from "@tauri-apps/api/core";
-import { esc } from "./dom";
+import { esc, icon } from "./dom";
+import { t } from "./i18n";
 
 /** Latest picture (object URL) by key: a source id, or `sessionImage(id)`. */
 const images = new Map<string, string>();
@@ -14,6 +15,11 @@ export function picture(key: string) {
   const src = images.get(key);
   return `<img class="shot" alt="" data-image="${esc(key)}" ${src ? `src="${src}"` : ""}>`;
 }
+
+/** The live preview of a session, with a note until its first picture arrives. */
+export const livePicture = (sessionId: number) => `
+  ${picture(sessionImage(sessionId))}
+  <span class="coming">${icon("monitor")}<span>${t("Görüntü bekleniyor…", "Waiting for the picture…")}</span></span>`;
 
 /** Runs a command that returns a JPEG. An empty answer keeps the old picture. */
 export async function loadImage(key: string, command: string, args: Record<string, unknown>) {

@@ -127,6 +127,7 @@
   box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgb(0 0 0 / .45);
   display: grid;
 }
+:root[data-theme="light"] .menu { background: var(--raised); }
 .menu button { height: 32px; padding: 0 10px; border-radius: 6px; text-align: left; }
 .menu button { display: flex; align-items: center; gap: 9px; }
 .menu button:hover, .menu button:focus-visible { background: var(--beam-soft); }

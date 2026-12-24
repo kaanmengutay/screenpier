@@ -175,3 +175,39 @@ Share a monitor and watch from a device with a touch screen.
     computer: the row goes away and the zoom from before is back. Try it in landscape and rotated.
 13. Watch from a computer: its keyboard types at once, including `@` and shortcuts, and stops
     when control ends.
+
+## M. Sound
+
+Play something on the computer first. Try it with secure mode off and on.
+
+1. Share a monitor and connect: the sound buttons on the computer and the device are red and
+   crossed out. No sound arrives.
+2. Choose **The computer and the devices**: the device asks. **Not now** keeps it silent and does
+   not ask again; its **Sound** button turns the sound on and off.
+3. Choose **Only the devices**: the computer goes silent once a device has its sound on, and the
+   device goes on playing. Plug in headphones: they are silent too.
+4. The computer's sound comes back each time: the device turns its sound off, is disconnected,
+   the sharing stops, the shared window closes, the app quits.
+5. End the app in Task Manager while the computer is silent, then start it: the sound is back.
+6. Mute the computer yourself before step 3: it stays muted afterwards.
+7. Share a window: only that program is heard. Try a browser and a Store app too.
+8. Watch a video for 10 minutes: picture and sound stay together.
+9. Turn control on as well: all buttons fit, in portrait and landscape, with each toolbar style.
+10. With two devices, turn the sound on with the speaker next to one of them: the other one gets
+    none and is not asked. Its own **Sound** button makes the computer ask; try both answers.
+11. Take the sound away from a device that plays: it stops and says so, also after reconnecting.
+
+## N. Microphone
+
+Needs secure mode and VB-CABLE. Without the driver, a development build can play into another
+output: set the environment variable `SCREENPIER_CABLE` to the start of its name.
+
+1. With secure mode off, **Mic** says that secure mode is needed.
+2. Without VB-CABLE, the computer explains the driver instead of asking. After installing it, the
+   question appears without asking again.
+3. Allow it: a recorder set to "CABLE Output" gets the voice, clear and with little delay, and
+   the device shows **Microphone on**. Before that, and after refusing, it gets nothing.
+4. Turn it off on the device, on the computer, and by closing the page: silence each time, and
+   the browser no longer shows that the microphone is in use.
+5. Allow a second device: the first one stops.
+6. In a call, with sound and microphone on the same phone: the others do not hear themselves.

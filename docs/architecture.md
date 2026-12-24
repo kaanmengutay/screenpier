@@ -8,9 +8,10 @@ flowchart LR
     F --> E["video/<br>H.264"]
     F --> P["preview.rs<br>JPEG"] --> UI
     E --> H["Hub"] --> R["peer.rs<br>WebRTC"]
+    S --> O["audio/<br>Opus"] --> R
     W["server.rs + viewer/<br>HTTP(S), WebSocket"] <--> A["access.rs<br>approval"]
   end
-  R -- "picture" --> B["Phone browser<br>viewer.js"]
+  R -- "picture, sound" --> B["Phone browser<br>viewer.js"]
   B <-- "page, approval, setup" --> W
 ```
 
@@ -33,7 +34,7 @@ flowchart LR
 |---|---|
 | `lib.rs` | Starts everything; lists the commands |
 | `sessions.rs` | Sessions and the commands the window calls |
-| `access.rs` | Pending, approved and blocked devices; who may control; history |
+| `access.rs` | Pending, approved and blocked devices; the rights to control, speak and hear; history |
 | `server.rs` | HTTP and HTTPS servers, addresses, secure mode |
 | `viewer/mod.rs` | One phone's connection: approval, then streaming |
 | `viewer/index.html`, `.css`, `.js` | The phone page, joined into one file in `mod.rs` |
@@ -41,20 +42,24 @@ flowchart LR
 | `tls.rs` | Self-signed certificate for secure mode |
 | `capture/` | Screen capture; `gpu.rs` keeps, scales and converts the latest frame |
 | `video/` | Hardware H.264 encoding and the `Hub` that shares it between phones |
+| `audio/` | Records sound, encodes it with Opus, mutes the speakers when only devices should play it, and plays a device's microphone into a virtual cable (`voice.rs`) |
 | `input/` | Turns the messages of a device in control into mouse and keyboard input |
 | `preview.rs` | JPEG for the window |
 | `tray.rs` | System tray, hiding and showing the window |
 | `update.rs` | Looks for a new version and installs it |
 | `i18n.rs` | Language of the texts made in Rust |
 
-`capture/` and `video/` have one file per operating system plus `unsupported.rs`, which
-lets the rest compile elsewhere. A port to another system fills in those two folders.
+`capture/`, `video/` and `audio/` have one file per operating system plus `unsupported.rs`,
+which lets the rest compile elsewhere. A port to another system fills in those folders.
 
 Things worth knowing:
 
 - One session has one capture and one encoder, however many phones watch it.
 - The encoder runs only while the `Hub` has a subscriber. It is rebuilt when the size of
   the source changes, and repeats the last frame when nothing moves.
+- Sound is recorded only while the computer allows it and a device listens. It is taken from
+  programs, not from the speakers, so muting them (`silence.rs`) does not stop it. Windows
+  remembers a mute, so a file lists what to unmute after a crash.
 - Approvals last as long as the session. The phone is recognised by a random key in its
   browser storage, so an approved device can reload without being asked about again.
 - Ports are 8765 (HTTP) and 8766 (HTTPS), or any free port if they are taken.
@@ -76,6 +81,10 @@ JSON over the WebSocket; `viewer/mod.rs` on one side, `viewer.js` on the other.
 | `control` | phone | `wanted`: ask for control, or give it back |
 | `control` | computer | `state`: `off`, `asking` or `on`; `possible`: whether this source can be controlled |
 | `input` | phone | `action`: `move`, `down`, `up` or `scroll`, with a place from 0 to 1; `text` with characters; or `key` with a name and `ctrl`, `alt`, `shift`, `win`. Ignored unless control is `on` |
+| `sound` | computer | `state`: `off`, `asking`, or `ready`: this device may play it |
+| `sound` | phone | `wanted`: turn the sound on or off here; when `off`, asks the computer |
+| `microphone` | phone | `wanted`: ask to be the microphone, or stop |
+| `microphone` | computer | `state`: `off`, `asking` or `on` |
 | `bar` | computer | `style`: toolbar `a`, `b` or `c` |
 | `rejected` | computer | Denied or too many requests; the connection closes |
 | `disconnected` | computer | Disconnected there, not blocked; the connection closes |
